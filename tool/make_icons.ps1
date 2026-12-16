@@ -50,3 +50,21 @@ foreach ($f in Get-ChildItem $ios -Filter '*.png') {
         New-Icon $px $f.FullName $false
     }
 }
+
+# Google Play listing: 512 px icon and 1024 x 500 feature graphic (no alpha).
+$play = Join-Path $root 'store\play'
+New-Icon 512 "$play\icon-512.png" $false
+$bmp = New-Object System.Drawing.Bitmap 1024, 500, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$g.SmoothingMode = 'AntiAlias'
+$g.InterpolationMode = 'HighQualityBicubic'
+$g.TextRenderingHint = 'AntiAlias'
+$rect = New-Object System.Drawing.Rectangle 0, 0, 1024, 500
+$bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb(255, 18, 168, 158)), ([System.Drawing.Color]::FromArgb(255, 6, 104, 99)), 30
+$g.FillRectangle($bg, $rect)
+$art = [System.Drawing.Image]::FromFile("$res\mipmap-xxxhdpi\ic_launcher_foreground.png")
+$g.DrawImage($art, 90, 15, 470, 470)
+$font = New-Object System.Drawing.Font 'Segoe UI', 150, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
+$g.DrawString('Viki', $font, [System.Drawing.Brushes]::White, 520, 140)
+$bmp.Save("$play\feature-graphic.png", [System.Drawing.Imaging.ImageFormat]::Png)
+$art.Dispose(); $g.Dispose(); $bmp.Dispose()
