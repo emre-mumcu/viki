@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/l10n.dart';
 import '../core/store.dart';
 import '../widgets/common.dart';
+import '../widgets/reminder_settings.dart';
 import 'body_form.dart';
 
 class MorePage extends StatelessWidget {
@@ -72,6 +73,8 @@ class MorePage extends StatelessWidget {
                     s.setTheme),
               ]),
             ),
+            const SizedBox(height: 12),
+            const ReminderSettings(),
             const SizedBox(height: 12),
             Card(
               child: ListTile(

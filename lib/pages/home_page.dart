@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/bmi.dart';
+import '../core/models.dart';
 import '../core/store.dart';
 import '../widgets/bmi_visuals.dart';
 import '../widgets/common.dart';
 import 'body_form.dart';
+import 'meds_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.openTab});
@@ -65,6 +67,10 @@ class HomePage extends StatelessWidget {
                 ]),
               ]),
             ),
+            if (s.meds.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              TodayCard(day: dayOf(DateTime.now()), onTap: () => openTab(2)),
+            ],
             const SizedBox(height: 12),
             TileGrid(_tiles(context, r, p.heightCm, s.currentKg!)),
             const SizedBox(height: 16),

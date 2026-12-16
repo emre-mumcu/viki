@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/models.dart';
 import '../core/store.dart';
 import 'home_page.dart';
+import 'meds_page.dart';
 import 'more_page.dart';
 import 'weight_page.dart';
 
@@ -55,6 +57,7 @@ class _ShellState extends State<Shell> {
       body: switch (_tab) {
         0 => HomePage(openTab: open),
         1 => const WeightPage(),
+        2 => MedsPage(key: ValueKey(dayOf(DateTime.now()))),
         _ => const MorePage(),
       },
       bottomNavigationBar: NavigationBar(
@@ -63,6 +66,7 @@ class _ShellState extends State<Shell> {
         destinations: [
           tab(Icons.speed_outlined, Icons.speed, l.tabHome),
           tab(Icons.show_chart, Icons.show_chart, l.tabWeight),
+          tab(Icons.medication_outlined, Icons.medication, l.tabMeds),
           tab(Icons.settings_outlined, Icons.settings, l.tabMore),
         ],
       ),

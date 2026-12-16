@@ -7,6 +7,9 @@ import 'l10n.dart';
 import 'models.dart';
 import 'native.dart';
 
+/// One planned intake.
+typedef Dose = ({Medication med, int minutes});
+
 /// App state, kept in memory and saved as one JSON file on the device.
 class AppStore extends ChangeNotifier {
   static const _file = 'viki.json';
@@ -24,6 +27,9 @@ class AppStore extends ChangeNotifier {
   String? language;
   String theme = 'system';
 
+  /// Medicine reminders on or off.
+  bool reminders = true;
+
   /// True while the last save failed; the shell reports it.
   final saveFailed = ValueNotifier(false);
   Future<void> _pending = Future.value();
@@ -33,6 +39,7 @@ class AppStore extends ChangeNotifier {
     if (raw == null || raw.isEmpty) return;
     try {
       _fromJson(jsonDecode(raw));
+      _syncReminders();
     } catch (e) {
       debugPrint('Unreadable data file: $e');
       // Keep the unreadable file aside instead of overwriting it.
@@ -51,6 +58,7 @@ class AppStore extends ChangeNotifier {
   void _fromJson(Json j) {
     language = j['language'];
     theme = j['theme'] ?? 'system';
+    reminders = j['reminders'] ?? true;
     profile = j['profile'] == null ? null : Profile.fromJson(j['profile']);
     weights = [for (final w in j['weights']) WeightEntry.fromJson(w)];
     meds = [for (final m in j['meds']) Medication.fromJson(m)];
@@ -64,6 +72,7 @@ class AppStore extends ChangeNotifier {
         'version': 1,
         'language': language,
         'theme': theme,
+        'reminders': reminders,
         'profile': profile?.toJson(),
         'weights': weights,
         'meds': meds,
@@ -77,6 +86,7 @@ class AppStore extends ChangeNotifier {
         .then((_) => Native.write(_file, data))
         .then((_) => saveFailed.value = false,
             onError: (Object _) => saveFailed.value = true);
+    _syncReminders();
   }
 
   // Profile and weight
@@ -127,6 +137,85 @@ class AppStore extends ChangeNotifier {
   void setGoal(double? kg) {
     profile = profile!.withGoal(kg);
     _changed();
+  }
+
+  // Medicines
+
+  static String _doseKey(Medication m, int minutes) => '${m.id}@$minutes';
+
+  List<Dose> dosesOn(DateTime day) => [
+        for (final m in meds)
+          if (m.isDue(day))
+            for (final t in m.times) (med: m, minutes: t)
+      ]..sort((a, b) => a.minutes.compareTo(b.minutes));
+
+  bool isTaken(DateTime day, Dose d) =>
+      taken[dayKey(day)]?.contains(_doseKey(d.med, d.minutes)) ?? false;
+
+  /// Taken and planned doses of a day. Past days count per medicine, so that
+  /// changing a time later does not turn old doses into missed ones.
+  (int, int) progress(DateTime day) {
+    final doses = dosesOn(day);
+    if (day == dayOf(DateTime.now())) {
+      return (doses.where((d) => isTaken(day, d)).length, doses.length);
+    }
+    final log = taken[dayKey(day)] ?? const <String>{};
+    var done = 0;
+    for (final m in meds.where((m) => m.isDue(day))) {
+      final n = log.where((k) => k.startsWith('${m.id}@')).length;
+      done += n < m.times.length ? n : m.times.length;
+    }
+    return (done, doses.length);
+  }
+
+  void toggleTaken(DateTime day, Dose d) {
+    final log = taken.putIfAbsent(dayKey(day), () => {});
+    final key = _doseKey(d.med, d.minutes);
+    if (!log.remove(key)) log.add(key);
+    _changed();
+  }
+
+  void saveMed(Medication m) {
+    final i = meds.indexWhere((x) => x.id == m.id);
+    meds = i < 0 ? [...meds, m] : ([...meds]..[i] = m);
+    _changed();
+  }
+
+  void removeMed(Medication m) {
+    meds = meds.where((x) => x.id != m.id).toList();
+    for (final log in taken.values) {
+      log.removeWhere((k) => k.startsWith('${m.id}@'));
+    }
+    taken.removeWhere((_, log) => log.isEmpty);
+    _changed();
+  }
+
+  void setReminders(bool on) {
+    reminders = on;
+    _changed();
+  }
+
+  /// Hands the whole schedule to the system. A dose already taken today is
+  /// not announced again before tomorrow.
+  void _syncReminders() {
+    final l = L10n(language ??
+        L10n.resolve(WidgetsBinding.instance.platformDispatcher.locales)
+            .languageCode);
+    final today = dayOf(DateTime.now());
+    final tomorrow = addDays(today, 1).millisecondsSinceEpoch;
+    Native.syncReminders(l.reminders, [
+      if (reminders)
+        for (final m in meds)
+          for (final t in m.times)
+            {
+              'id': _doseKey(m, t),
+              'title': l.reminderTitle(m.name),
+              'body': m.dose.isEmpty ? l.reminderBody : '${m.dose}. ${l.reminderBody}',
+              'minutes': t,
+              'days': m.weekdays.toList(),
+              'notBefore': isTaken(today, (med: m, minutes: t)) ? tomorrow : 0,
+            }
+    ]).onError((e, _) => debugPrint('Reminders not scheduled: $e'));
   }
 
   // Settings
