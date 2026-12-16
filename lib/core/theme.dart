@@ -14,7 +14,9 @@ ThemeData buildTheme(Brightness b) {
     cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
-        color: scheme.surface,
+        color: b == Brightness.light
+            ? scheme.surfaceContainerLowest
+            : scheme.surfaceContainerHigh,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
     filledButtonTheme: FilledButtonThemeData(

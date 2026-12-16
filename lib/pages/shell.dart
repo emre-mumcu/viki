@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/store.dart';
 import 'home_page.dart';
 import 'more_page.dart';
+import 'weight_page.dart';
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -53,6 +54,7 @@ class _ShellState extends State<Shell> {
       // Pages that show "today" are not const, so they rebuild on resume.
       body: switch (_tab) {
         0 => HomePage(openTab: open),
+        1 => const WeightPage(),
         _ => const MorePage(),
       },
       bottomNavigationBar: NavigationBar(
@@ -60,6 +62,7 @@ class _ShellState extends State<Shell> {
         onDestinationSelected: open,
         destinations: [
           tab(Icons.speed_outlined, Icons.speed, l.tabHome),
+          tab(Icons.show_chart, Icons.show_chart, l.tabWeight),
           tab(Icons.settings_outlined, Icons.settings, l.tabMore),
         ],
       ),
