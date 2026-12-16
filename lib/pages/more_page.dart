@@ -4,7 +4,9 @@ import '../core/l10n.dart';
 import '../core/store.dart';
 import '../widgets/common.dart';
 import '../widgets/reminder_settings.dart';
+import 'about_page.dart';
 import 'body_form.dart';
+import 'license_page.dart';
 
 class MorePage extends StatelessWidget {
   const MorePage({super.key});
@@ -75,6 +77,19 @@ class MorePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             const ReminderSettings(),
+            const SizedBox(height: 12),
+            Card(
+              child: Column(children: [
+                ListTile(
+                    leading: const Icon(Icons.info_outline),
+                    title: Text(l.about),
+                    onTap: () => open(const AboutPage())),
+                ListTile(
+                    leading: const Icon(Icons.balance),
+                    title: Text(l.license),
+                    onTap: () => open(const MitLicensePage())),
+              ]),
+            ),
             const SizedBox(height: 12),
             Card(
               child: ListTile(

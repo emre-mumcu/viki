@@ -1,0 +1,52 @@
+# Draws the app icon (a BMI gauge with a heart) and writes every Android and
+# iOS size. Uses only System.Drawing. Run from anywhere: powershell -File tool\make_icons.ps1
+Add-Type -AssemblyName System.Drawing
+$root = Split-Path $PSScriptRoot -Parent
+
+function New-Icon([int]$size, [string]$path, [bool]$foreground) {
+    $bmp = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    # iOS rejects icons with an alpha channel.
+    if ($path -like '*AppIcon*') { $bmp = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb) }
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = 'AntiAlias'
+    $g.PixelOffsetMode = 'HighQuality'
+    if (-not $foreground) {
+        $rect = New-Object System.Drawing.Rectangle 0, 0, $size, $size
+        $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb(255, 18, 168, 158)), ([System.Drawing.Color]::FromArgb(255, 6, 104, 99)), 60
+        $g.FillRectangle($bg, $rect)
+    }
+    # Artwork lives in a 100 unit box; adaptive icons keep it in the safe zone.
+    $scale = if ($foreground) { $size * 0.62 / 100 } else { $size * 0.86 / 100 }
+    $g.TranslateTransform($size / 2, $size / 2)
+    $g.ScaleTransform($scale, $scale)
+    $g.TranslateTransform(-50, -50)
+    $arcs = @(@(160, 48, '#FBB315'), @(218, 64, '#7BE38A'), @(292, 42, '#FBB315'), @(344, 36, '#F0645C'))
+    foreach ($a in $arcs) {
+        $pen = New-Object System.Drawing.Pen ([System.Drawing.ColorTranslator]::FromHtml($a[2])), 11
+        $g.DrawArc($pen, 10, 12, 80, 80, $a[0], $a[1])
+    }
+    $heart = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $heart.AddBezier(50, 80, 18, 58, 24, 34, 38, 34)
+    $heart.AddBezier(38, 34, 45, 34, 49, 39, 50, 43)
+    $heart.AddBezier(50, 43, 51, 39, 55, 34, 62, 34)
+    $heart.AddBezier(62, 34, 76, 34, 82, 58, 50, 80)
+    $g.FillPath([System.Drawing.Brushes]::White, $heart)
+    $g.Dispose()
+    New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
+    $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+}
+
+$res = Join-Path $root 'android\app\src\main\res'
+$densities = @{ mdpi = 1; hdpi = 1.5; xhdpi = 2; xxhdpi = 3; xxxhdpi = 4 }
+foreach ($d in $densities.Keys) {
+    New-Icon ([int](48 * $densities[$d])) "$res\mipmap-$d\ic_launcher.png" $false
+    New-Icon ([int](108 * $densities[$d])) "$res\mipmap-$d\ic_launcher_foreground.png" $true
+}
+$ios = Join-Path $root 'ios\Runner\Assets.xcassets\AppIcon.appiconset'
+foreach ($f in Get-ChildItem $ios -Filter '*.png') {
+    if ($f.Name -match '-([\d.]+)x[\d.]+@(\d)x') {
+        $px = [int]([double]::Parse($Matches[1], [cultureinfo]::InvariantCulture) * [int]$Matches[2])
+        New-Icon $px $f.FullName $false
+    }
+}

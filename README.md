@@ -15,7 +15,10 @@ No third-party packages are used; storage and notifications go through a small n
 ```
 flutter pub get
 flutter run
+flutter build apk --release
 ```
+
+The app icons are drawn by `tool/make_icons.ps1`.
 
 ## Medical note
 
