@@ -13,6 +13,7 @@ typedef Dose = ({Medication med, int minutes});
 /// App state, kept in memory and saved as one JSON file on the device.
 class AppStore extends ChangeNotifier {
   static const _file = 'viki.json';
+  static const _unreadable = 'viki-unreadable.json';
 
   Profile? profile;
 
@@ -43,7 +44,7 @@ class AppStore extends ChangeNotifier {
     } catch (e) {
       debugPrint('Unreadable data file: $e');
       // Keep the unreadable file aside instead of overwriting it.
-      await Native.write('viki-unreadable.json', raw);
+      await Native.write(_unreadable, raw);
       _reset();
     }
   }
@@ -233,6 +234,10 @@ class AppStore extends ChangeNotifier {
   void wipe() {
     _reset();
     _changed();
+    // Also clear the copy that load() may have set aside.
+    _pending = _pending
+        .then((_) => Native.write(_unreadable, ''))
+        .onError((_, _) => saveFailed.value = true);
   }
 }
 

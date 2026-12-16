@@ -1,7 +1,5 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/native.dart';
 import '../core/store.dart';
 import '../widgets/common.dart';
 
@@ -18,15 +16,7 @@ class AboutPage extends StatelessWidget {
         title: Text(title),
         subtitle: Text(address),
         trailing: const Icon(Icons.open_in_new, size: 20),
-        onTap: () async {
-          final messenger = ScaffoldMessenger.of(context);
-          try {
-            await Native.openUrl('https://$address');
-          } on PlatformException {
-            // No browser: show the address instead.
-            messenger.showSnackBar(SnackBar(content: Text(address)));
-          }
-        });
+        onTap: () => openLink(context, address));
     return Scaffold(
       appBar: AppBar(title: Text(l.about)),
       body: ListView(

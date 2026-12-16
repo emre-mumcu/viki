@@ -85,6 +85,12 @@ class MorePage extends StatelessWidget {
                     title: Text(l.about),
                     onTap: () => open(const AboutPage())),
                 ListTile(
+                    leading: const Icon(Icons.privacy_tip_outlined),
+                    title: Text(l.privacyPolicy),
+                    trailing: const Icon(Icons.open_in_new, size: 20),
+                    onTap: () => openLink(context,
+                        'github.com/emre-mumcu/viki/blob/main/PRIVACY.md')),
+                ListTile(
                     leading: const Icon(Icons.balance),
                     title: Text(l.license),
                     onTap: () => open(const MitLicensePage())),

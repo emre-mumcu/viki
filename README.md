@@ -37,6 +37,10 @@ The app icons are drawn by `tool/make_icons.ps1`.
 
 Viki is for information only and does not replace professional medical advice.
 
+## Privacy
+
+All data stays on the device. See the [privacy policy](PRIVACY.md).
+
 ## License
 
 [MIT](LICENSE) © 2026 Emre Mumcu

@@ -208,6 +208,8 @@ class L10n {
       'Profil, Gewichts- und Medikamentendaten werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.');
   String get privacy => _t('Verileriniz yalnızca bu cihazda saklanır.',
       'Your data stays on this device only.', 'Deine Daten bleiben nur auf diesem Gerät.');
+  String get privacyPolicy =>
+      _t('Gizlilik politikası', 'Privacy policy', 'Datenschutzerklärung');
   String get about => _t('Hakkında', 'About', 'Über');
   String get license => _t('MIT Lisansı', 'MIT License', 'MIT-Lizenz');
   String get licenseNote => _t(

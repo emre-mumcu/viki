@@ -1,5 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/native.dart';
 import '../core/store.dart';
 
 /// Rounded card with padding.
@@ -136,3 +138,13 @@ Future<bool> confirm(BuildContext context, String title, String body) async =>
 
 String shortDate(BuildContext c, DateTime d) =>
     MaterialLocalizations.of(c).formatShortDate(d);
+
+/// Opens a web page in the browser; shows the address if there is none.
+Future<void> openLink(BuildContext context, String address) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await Native.openUrl('https://$address');
+  } on PlatformException {
+    messenger.showSnackBar(SnackBar(content: Text(address)));
+  }
+}
