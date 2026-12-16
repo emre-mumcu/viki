@@ -10,6 +10,16 @@ A visual body mass index (BMI), weight and medication tracker for Android and iO
 
 No third-party packages are used; storage and notifications go through a small native bridge.
 
+## Screenshots
+
+| Overview | Weight | Medicines |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/overview.png" width="240" alt="BMI gauge, body figure and today's medicines"> | <img src="docs/screenshots/weight.png" width="240" alt="Weight chart with goal and healthy range"> | <img src="docs/screenshots/medicines.png" width="240" alt="Daily medicine list with weekly progress"> |
+| **BMI calculator** | **Dark theme, Turkish** | **Dark theme, German** |
+| <img src="docs/screenshots/calculator.png" width="240" alt="BMI calculator with sex, age, height and weight"> | <img src="docs/screenshots/dark_tr.png" width="240" alt="Overview in Turkish, dark theme"> | <img src="docs/screenshots/dark_de.png" width="240" alt="Weight page in German, dark theme"> |
+
+The screenshots show made-up sample data.
+
 ## Run
 
 ```
