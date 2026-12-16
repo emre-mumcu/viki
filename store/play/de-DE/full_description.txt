@@ -1,0 +1,28 @@
+Mit Viki behältst du Body-Mass-Index, Gewicht und Medikamente an einem Ort im Blick, anschaulich und übersichtlich. Du brauchst kein Konto, und deine Daten bleiben auf deinem Gerät.
+
+BODY-MASS-INDEX (BMI)
+• Farbige Skala und eine Körperfigur, die sich mit deinem BMI verändert
+• 5-19 Jahre: Bewertung nach Alter und Geschlecht gemäß Wachstumsreferenz der Weltgesundheitsorganisation (WHO), mit Perzentile
+• Erwachsene: WHO-Klassen, gesunder Gewichtsbereich, geschätzter Körperfettanteil und Grundumsatz
+• Für andere berechnen, ohne etwas zu speichern
+
+GEWICHTSVERLAUF
+• Diagramm mit gesundem Bereich und deinem Ziel
+• Ansicht für 1 Monat, 3 Monate, 1 Jahr oder alle Einträge
+• Fortschritt bis zum Ziel, Veränderung, niedrigstes und höchstes Gewicht
+
+MEDIKAMENTE
+• Tabletten, Saft, Spritzen, Tropfen und mehr
+• Mehrere Uhrzeiten pro Tag, an den Tagen deiner Wahl
+• Mitteilung, wenn eine Einnahme fällig ist
+• Einnahmen mit einem Tipp abhaken und die letzten 7 Tage sehen
+
+DATENSCHUTZ
+• Keine Werbung, kein Tracking, kein Konto
+• Die App fordert keinen Internetzugriff an
+• Du kannst jederzeit alle deine Daten löschen
+
+Deutsch, Englisch und Türkisch. Helles und dunkles Design. Open Source (MIT-Lizenz).
+
+WICHTIG
+Viki ist kein Medizinprodukt und dient nicht dazu, Krankheiten zu diagnostizieren, zu behandeln, zu heilen oder zu verhindern. Die App dient nur zur Information und ersetzt keine ärztliche Beratung. In der Schwangerschaft oder bei viel Muskelmasse kann der BMI täuschen. Sprich mit deinem Arzt oder deiner Ärztin, bevor du Entscheidungen über deine Gesundheit triffst oder Medikamente änderst. Erinnerungen können sich durch Geräteeinstellungen verzögern. Verlass dich bei lebenswichtigen Medikamenten nicht allein auf diese App.

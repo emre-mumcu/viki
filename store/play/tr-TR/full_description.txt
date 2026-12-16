@@ -1,0 +1,28 @@
+Viki; vücut kitle endeksinizi, kilonuzu ve ilaçlarınızı tek yerde, görsel ve sade bir şekilde takip etmenizi sağlar. Hesap açmanız gerekmez ve verileriniz cihazınızda kalır.
+
+VÜCUT KİTLE ENDEKSİ (VKİ)
+• Renkli gösterge ve VKİ'nize göre değişen vücut silüeti
+• 5-19 yaş için Dünya Sağlık Örgütü (WHO) büyüme referansıyla yaşa ve cinsiyete özel değerlendirme ve persentil
+• Yetişkinler için WHO sınıfları, sağlıklı kilo aralığı, tahmini vücut yağı ve bazal metabolizma
+• Başkası için kaydetmeden hesaplama
+
+KİLO TAKİBİ
+• Sağlıklı aralığı ve hedefinizi gösteren grafik
+• 1 ay, 3 ay, 1 yıl veya tüm kayıtlar
+• Hedefe ilerleme, değişim, en düşük ve en yüksek kilo
+
+İLAÇ TAKİBİ
+• Tablet, şurup, iğne, damla ve diğerleri
+• Günde birden fazla saat, istediğiniz günler
+• Saati gelince bildirim
+• Alınan dozları tek dokunuşla işaretleme ve son 7 günün özeti
+
+GİZLİLİK
+• Reklam yok, izleme yok, hesap yok
+• Uygulama internet izni istemez
+• Tüm verilerinizi istediğiniz zaman silebilirsiniz
+
+Türkçe, İngilizce ve Almanca. Açık ve koyu tema. Açık kaynaklı (MIT lisansı).
+
+ÖNEMLİ
+Viki bir tıbbi cihaz değildir; hastalıkları teşhis veya tedavi etmez, önlemez. Yalnızca bilgilendirme amaçlıdır ve doktor tavsiyesinin yerini tutmaz. VKİ hamilelikte ve yoğun kas kütlesinde yanıltıcı olabilir. Sağlığınızla ilgili kararlardan ve ilaç değişikliklerinden önce doktorunuza danışın. Hatırlatmalar cihaz ayarları nedeniyle gecikebilir; hayati önemdeki ilaçlar için yalnızca bu uygulamaya güvenmeyin.

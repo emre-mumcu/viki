@@ -1,0 +1,28 @@
+Viki helps you keep track of your body mass index, weight and medicines in one clear, visual app. You do not need an account, and your data stays on your device.
+
+BODY MASS INDEX (BMI)
+• Color gauge and a body figure that changes with your BMI
+• Ages 5-19: assessed for age and sex with the World Health Organization (WHO) growth reference, including percentile
+• Adults: WHO classes, healthy weight range, estimated body fat and resting energy
+• Calculate for someone else without saving anything
+
+WEIGHT TRACKING
+• Chart with your healthy range and your goal
+• View 1 month, 3 months, 1 year or everything
+• Progress to your goal, change, lowest and highest weight
+
+MEDICINE TRACKING
+• Tablets, syrup, injections, drops and more
+• Several times a day, on the days you choose
+• Notification when a dose is due
+• Mark doses as taken with one tap and see the last 7 days
+
+PRIVACY
+• No ads, no tracking, no account
+• The app does not request internet access
+• Delete all your data whenever you like
+
+English, Turkish and German. Light and dark theme. Open source (MIT license).
+
+IMPORTANT
+Viki is not a medical device and does not diagnose, treat, cure or prevent any condition. It is for information only and does not replace medical advice. BMI can mislead during pregnancy or with high muscle mass. Talk to your doctor before making decisions about your health or changing your medicines. Reminders can be delayed by device settings, so do not rely on this app alone for critical medicines.
