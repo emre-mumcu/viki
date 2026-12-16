@@ -1,0 +1,26 @@
+# Viki
+
+A visual body mass index (BMI), weight and medication tracker for Android and iOS, built with Flutter.
+
+- **BMI by age and sex**: WHO adult classes, and the WHO 2007 BMI-for-age reference (boys/girls) for ages 5-19
+- **Weight tracking**: chart, goal and history
+- **Medication tracking**: daily schedule, adherence and local reminders
+- **Languages**: Turkish, English, German. Follows the device language, English otherwise
+- **Private**: all data stays on the device
+
+No third-party packages are used; storage and notifications go through a small native bridge.
+
+## Run
+
+```
+flutter pub get
+flutter run
+```
+
+## Medical note
+
+Viki is for information only and does not replace professional medical advice.
+
+## License
+
+[MIT](LICENSE) © 2026 Emre Mumcu
