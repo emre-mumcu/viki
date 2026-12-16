@@ -10,3 +10,6 @@ paket ismi: net.mumcu.viki
 
 benden izinsiz 3. parti bileşen yükleme lütfen!
 
+Kullanım limitlerine takılmamak için uygulamayı fazlar halinde gerçekleştir.
+
+Github repo oluşturuldu, sen uygun şekilde gitignore oluşturup commitleri yaparsın.
