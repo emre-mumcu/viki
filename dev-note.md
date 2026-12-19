@@ -85,7 +85,7 @@ Hepsi `store/play` klasöründe:
 
 ### İkonları yeniden üretme
 
-Çizim `tool/make_icons.ps1` içinde. Android ve iOS ikonlarını, mağaza ikonunu ve tanıtım görselini birlikte üretir:
+Çizim `tool/make_icons.ps1` içinde, lacivert devre desenli zemin `tool/icon_background.png` dosyasında. Android ve iOS ikonlarını, mağaza ikonunu ve sade tanıtım görselini birlikte üretir (`kurumsal` klasörlerindeki tanıtım görselleri ayrıca hazırlandı, betik onları yenilemez):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tool\make_icons.ps1

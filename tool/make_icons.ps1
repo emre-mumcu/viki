@@ -1,7 +1,19 @@
 # Draws the app icon (a BMI gauge with a heart) and writes every Android and
-# iOS size. Uses only System.Drawing. Run from anywhere: powershell -File tool\make_icons.ps1
+# iOS size. The navy circuit-board backdrop is tool\icon_background.png (1024 px).
+# Uses only System.Drawing. Run from anywhere: powershell -File tool\make_icons.ps1
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path $PSScriptRoot -Parent
+$backdrop = [System.Drawing.Image]::FromFile((Join-Path $PSScriptRoot 'icon_background.png'))
+
+# Draws the backdrop over the whole square; mirrored edges avoid a faint border.
+function Add-Backdrop($g, [int]$size) {
+    $g.InterpolationMode = 'HighQualityBicubic'
+    $attr = New-Object System.Drawing.Imaging.ImageAttributes
+    $attr.SetWrapMode([System.Drawing.Drawing2D.WrapMode]::TileFlipXY)
+    $rect = New-Object System.Drawing.Rectangle 0, 0, $size, $size
+    $g.DrawImage($backdrop, $rect, 0, 0, $backdrop.Width, $backdrop.Height, [System.Drawing.GraphicsUnit]::Pixel, $attr)
+    $attr.Dispose()
+}
 
 function New-Icon([int]$size, [string]$path, [bool]$foreground) {
     $bmp = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
@@ -10,11 +22,7 @@ function New-Icon([int]$size, [string]$path, [bool]$foreground) {
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
     $g.PixelOffsetMode = 'HighQuality'
-    if (-not $foreground) {
-        $rect = New-Object System.Drawing.Rectangle 0, 0, $size, $size
-        $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb(255, 18, 168, 158)), ([System.Drawing.Color]::FromArgb(255, 6, 104, 99)), 60
-        $g.FillRectangle($bg, $rect)
-    }
+    if (-not $foreground) { Add-Backdrop $g $size }
     # Artwork lives in a 100 unit box; adaptive icons keep it in the safe zone.
     $scale = if ($foreground) { $size * 0.62 / 100 } else { $size * 0.86 / 100 }
     $g.TranslateTransform($size / 2, $size / 2)
@@ -42,6 +50,12 @@ $densities = @{ mdpi = 1; hdpi = 1.5; xhdpi = 2; xxhdpi = 3; xxxhdpi = 4 }
 foreach ($d in $densities.Keys) {
     New-Icon ([int](48 * $densities[$d])) "$res\mipmap-$d\ic_launcher.png" $false
     New-Icon ([int](108 * $densities[$d])) "$res\mipmap-$d\ic_launcher_foreground.png" $true
+    $px = [int](108 * $densities[$d])
+    $layer = New-Object System.Drawing.Bitmap $px, $px, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+    $lg = [System.Drawing.Graphics]::FromImage($layer)
+    Add-Backdrop $lg $px
+    $layer.Save("$res\mipmap-$d\ic_launcher_background.png", [System.Drawing.Imaging.ImageFormat]::Png)
+    $lg.Dispose(); $layer.Dispose()
 }
 $ios = Join-Path $root 'ios\Runner\Assets.xcassets\AppIcon.appiconset'
 foreach ($f in Get-ChildItem $ios -Filter '*.png') {
@@ -60,11 +74,11 @@ $g.SmoothingMode = 'AntiAlias'
 $g.InterpolationMode = 'HighQualityBicubic'
 $g.TextRenderingHint = 'AntiAlias'
 $rect = New-Object System.Drawing.Rectangle 0, 0, 1024, 500
-$bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb(255, 18, 168, 158)), ([System.Drawing.Color]::FromArgb(255, 6, 104, 99)), 30
+$bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, ([System.Drawing.Color]::FromArgb(255, 28, 79, 145)), ([System.Drawing.Color]::FromArgb(255, 13, 31, 58)), 30
 $g.FillRectangle($bg, $rect)
 $art = [System.Drawing.Image]::FromFile("$res\mipmap-xxxhdpi\ic_launcher_foreground.png")
 $g.DrawImage($art, 90, 15, 470, 470)
 $font = New-Object System.Drawing.Font 'Segoe UI', 150, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
 $g.DrawString('Viki', $font, [System.Drawing.Brushes]::White, 520, 140)
 $bmp.Save("$play\feature-graphic.png", [System.Drawing.Imaging.ImageFormat]::Png)
-$art.Dispose(); $g.Dispose(); $bmp.Dispose()
+$art.Dispose(); $g.Dispose(); $bmp.Dispose(); $backdrop.Dispose()
