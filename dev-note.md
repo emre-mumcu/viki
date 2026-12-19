@@ -28,13 +28,13 @@ Viki'yi derleme, imzalama ve Google Play'de yayımlama adımları. Komutlar Powe
 
 ## İmzalama
 
-İmza altyapısı bu projenin dışında, bütün uygulamalar için ortak: `A:\FlutterDeveloper\PlayStore`
+İmza betikleri bu projenin dışında, bütün uygulamalar için ortak: `A:\FlutterDeveloper\PlayStore`
 
 | Dosya | Görevi |
 |---|---|
-| `upload.jks` | Ortak keystore. Her uygulamanın ayrı anahtarı var; Viki'nin takma adı `viki` |
+| `viki-upload.jks` | Viki'nin keystore'u. Her uygulamanın kendi dosyası ve şifresi var: `<uygulama>-upload.jks` |
 | `paketle.ps1` | Derler, imzalar ve imzayı doğrular |
-| `yeni-anahtar.ps1` | Keystore'a yeni uygulama anahtarı ekler |
+| `yeni-anahtar.ps1` | Yeni uygulama için keystore oluşturur |
 
 Şifre her seferinde sorulur, hiçbir dosyaya yazılmaz. Gradle release derlemesini **debug anahtarıyla** imzalar; `paketle.ps1` bu imzayı kaldırıp yükleme anahtarıyla imzalar. Bu yüzden `build\` altındaki `.aab` dosyasını Play'e yüklemeyin, `cikti` klasöründekini yükleyin.
 
@@ -53,7 +53,7 @@ Tek `Signer` olmalı ve `SHA256` yukarıdakiyle aynı olmalı. `CN=Android Debug
 
 ### Yedek ve başka bilgisayara geçme
 
-`upload.jks` ve şifresi bilgisayar dışında da yedekli olmalı. Yeni bilgisayarda `PlayStore` klasörünü yedekten kopyalayın, yeni anahtar **oluşturmayın**.
+`viki-upload.jks` ve şifresi bilgisayar dışında da yedekli olmalı. Yeni bilgisayarda `PlayStore` klasörünü yedekten kopyalayın, yeni anahtar **oluşturmayın**.
 
 Anahtar kaybolursa `.\yeni-anahtar.ps1 viki` ile yenisini oluşturun ve yükleme yapmadan önce Play Console'dan (Play App Signing) yükleme anahtarının sıfırlanmasını isteyin.
 
