@@ -16,9 +16,9 @@ Viki'yi derleme, imzalama ve Google Play'de yayımlama adımları. Komutlar Powe
    ```
 3. **Paketi derleyip imzalayın** (şifre sorar):
    ```powershell
-   powershell -ExecutionPolicy Bypass -File A:\FlutterDeveloper\PlayStore\paketle.ps1 A:\AIStore\Viki
+   powershell -ExecutionPolicy Bypass -File <PlayStore>\paketle.ps1 .
    ```
-   Çıktı: `A:\FlutterDeveloper\PlayStore\cikti\viki-1.0.1+2.aab`
+   Çıktı: `<PlayStore>\cikti\viki-1.0.1+2.aab`
 4. **Commit'leyip gönderin**, isterseniz sürümü etiketleyin:
    ```powershell
    git tag v1.0.1
@@ -28,11 +28,11 @@ Viki'yi derleme, imzalama ve Google Play'de yayımlama adımları. Komutlar Powe
 
 ## İmzalama
 
-İmza betikleri bu projenin dışında, bütün uygulamalar için ortak: `A:\FlutterDeveloper\PlayStore`
+İmza betikleri bu projenin dışında, bütün uygulamalar için ortak bir klasörde durur. Bu notta `<PlayStore>` olarak geçer; klasör taşınabilir, betikler kendi yerlerine göre çalışır.
 
 | Dosya | Görevi |
 |---|---|
-| `viki-upload.jks` | Viki'nin keystore'u. Her uygulamanın kendi dosyası ve şifresi var: `<uygulama>-upload.jks` |
+| `keys\viki-upload.jks` | Viki'nin keystore'u. Her uygulamanın kendi dosyası ve şifresi var: `keys\<uygulama>-upload.jks` |
 | `paketle.ps1` | Derler, imzalar ve imzayı doğrular |
 | `yeni-anahtar.ps1` | Yeni uygulama için keystore oluşturur |
 
@@ -46,14 +46,14 @@ Viki yükleme anahtarının SHA-256 parmak izi (19 Aralık 2026'da oluşturuldu)
 `paketle.ps1` bunu kendisi yapar. Elinizdeki bir paketi sonradan kontrol etmek için (`keytool`, `flutter doctor -v` çıktısındaki "Java binary at" klasöründedir):
 
 ```powershell
-& "<java klasörü>\keytool.exe" -printcert -jarfile A:\FlutterDeveloper\PlayStore\cikti\viki-1.0.1+2.aab
+& "<java klasörü>\keytool.exe" -printcert -jarfile "<PlayStore>\cikti\viki-1.0.1+2.aab"
 ```
 
 Tek `Signer` olmalı ve `SHA256` yukarıdakiyle aynı olmalı. `CN=Android Debug` görürseniz yüklemeyin.
 
 ### Yedek ve başka bilgisayara geçme
 
-`viki-upload.jks` ve şifresi bilgisayar dışında da yedekli olmalı. Yeni bilgisayarda `PlayStore` klasörünü yedekten kopyalayın, yeni anahtar **oluşturmayın**.
+`keys\viki-upload.jks` ve şifresi bilgisayar dışında da yedekli olmalı. Yeni bilgisayarda `PlayStore` klasörünü yedekten kopyalayın, yeni anahtar **oluşturmayın**.
 
 Anahtar kaybolursa `.\yeni-anahtar.ps1 viki` ile yenisini oluşturun ve yükleme yapmadan önce Play Console'dan (Play App Signing) yükleme anahtarının sıfırlanmasını isteyin.
 
