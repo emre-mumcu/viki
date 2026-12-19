@@ -75,7 +75,9 @@ Her sürümde gerçek telefonda bakılacaklar:
 Hepsi `store/play` klasöründe:
 
 - `tr-TR`, `en-US`, `de-DE`: ekran görüntüleri, `title.txt` (en çok 30 karakter), `short_description.txt` (80), `full_description.txt` (4000)
-- `icon-512.png` ve `feature-graphic.png`
+- `<dil>/kurumsal`: lacivert çerçeveli 6 ekran görüntüsü ve o dilin tanıtım görseli. **Play'e bunlar yüklenir**
+- `icon-512.png`: uygulama simgesi (bütün dillerde aynı)
+- Dil klasörlerindeki çerçevesiz görüntüler ve `feature-graphic.png`: sade yedek set
 
 **Gizlilik politikası adresi:** <https://github.com/emre-mumcu/viki/blob/main/PRIVACY.md>. Uygulama da bu adresi açar; dosyayı taşırsanız `lib/pages/more_page.dart` içindeki bağlantıyı da güncelleyin.
 
