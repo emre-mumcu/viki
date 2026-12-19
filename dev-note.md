@@ -75,7 +75,7 @@ Her sürümde gerçek telefonda bakılacaklar:
 Hepsi `store/play` klasöründe:
 
 - `tr-TR`, `en-US`, `de-DE`: ekran görüntüleri, `title.txt` (en çok 30 karakter), `short_description.txt` (80), `full_description.txt` (4000)
-- `<dil>/kurumsal`: lacivert çerçeveli 6 ekran görüntüsü ve o dilin tanıtım görseli. **Play'e bunlar yüklenir**
+- `<dil>/kurumsal`: lacivert çerçeveli 6 ekran görüntüsü ve o dilin tanıtım görseli. **Play'e bunlar yüklenir**. Görsel adları dil koduyla başlar (ör. `tr_1_overview.png`)
 - `icon-512.png`: uygulama simgesi (bütün dillerde aynı)
 - Dil klasörlerindeki çerçevesiz görüntüler ve `feature-graphic.png`: sade yedek set
 

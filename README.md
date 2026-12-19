@@ -14,8 +14,8 @@ No third-party packages are used; storage and notifications go through a small n
 
 | | | |
 |:---:|:---:|:---:|
-| <img src="store/play/en-US/kurumsal/1_overview.png" width="260" alt="BMI gauge, body figure and today's medicines"> | <img src="store/play/en-US/kurumsal/2_weight.png" width="260" alt="Weight chart with goal and healthy range"> | <img src="store/play/en-US/kurumsal/3_medicines.png" width="260" alt="Daily medicine list with weekly progress"> |
-| <img src="store/play/en-US/kurumsal/5_calculator.png" width="260" alt="BMI calculator with sex, age, height and weight"> | <img src="store/play/tr-TR/kurumsal/6_dark_theme.png" width="260" alt="Overview in Turkish, dark theme"> | <img src="store/play/de-DE/kurumsal/2_weight.png" width="260" alt="Weight page in German"> |
+| <img src="store/play/en-US/kurumsal/en_1_overview.png" width="260" alt="BMI gauge, body figure and today's medicines"> | <img src="store/play/en-US/kurumsal/en_2_weight.png" width="260" alt="Weight chart with goal and healthy range"> | <img src="store/play/en-US/kurumsal/en_3_medicines.png" width="260" alt="Daily medicine list with weekly progress"> |
+| <img src="store/play/en-US/kurumsal/en_5_calculator.png" width="260" alt="BMI calculator with sex, age, height and weight"> | <img src="store/play/tr-TR/kurumsal/tr_6_dark_theme.png" width="260" alt="Overview in Turkish, dark theme"> | <img src="store/play/de-DE/kurumsal/de_2_weight.png" width="260" alt="Weight page in German"> |
 
 The screenshots show made-up sample data.
 
