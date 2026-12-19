@@ -1,15 +1,7 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-}
-
-// Release signing; created by tool/make_keystore.ps1 and never committed.
-val keyFile = rootProject.file("key.properties")
-val keyProperties = Properties().apply {
-    if (keyFile.exists()) keyFile.inputStream().use { load(it) }
 }
 
 android {
@@ -36,26 +28,11 @@ android {
         versionName = flutter.versionName
     }
 
-    signingConfigs {
-        if (keyFile.exists()) {
-            create("release") {
-                storeFile = file(keyProperties.getProperty("storeFile"))
-                storePassword = keyProperties.getProperty("storePassword")
-                keyAlias = keyProperties.getProperty("keyAlias")
-                keyPassword = keyProperties.getProperty("keyPassword")
-            }
-        }
-    }
-
     buildTypes {
         release {
-            signingConfig = if (keyFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                // Runs on a device, but Google Play rejects it.
-                logger.warn("android/key.properties not found: release builds use the debug key.")
-                signingConfigs.getByName("debug")
-            }
+            // Lets release builds run on a device. The Play Store bundle is re-signed
+            // with the upload key outside this project, see dev-note.md.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 }

@@ -2,7 +2,7 @@
 
 Viki'yi derleme, imzalama ve Google Play'de yayımlama adımları. Komutlar PowerShell içindir ve proje klasöründe çalıştırılır.
 
-> Bu depo herkese açık. Şifreyi, anahtar dosyasını veya `android/key.properties` içeriğini buraya yazmayın.
+> Bu depo herkese açık. Şifreyi veya anahtar dosyasını buraya koymayın.
 
 ## Yeni sürüm yayımlama
 
@@ -14,65 +14,48 @@ Viki'yi derleme, imzalama ve Google Play'de yayımlama adımları. Komutlar Powe
    flutter analyze
    flutter test
    ```
-3. **Paketi derleyin:**
+3. **Paketi derleyip imzalayın** (şifre sorar):
    ```powershell
-   flutter build appbundle --release
+   powershell -ExecutionPolicy Bypass -File A:\FlutterDeveloper\PlayStore\paketle.ps1 A:\AIStore\Viki
    ```
-   Çıktı: `build\app\outputs\bundle\release\app-release.aab`
-4. **İmzayı doğrulayın** (aşağıda).
-5. **Commit'leyip gönderin**, isterseniz sürümü etiketleyin:
+   Çıktı: `A:\FlutterDeveloper\PlayStore\cikti\viki-1.0.1+2.aab`
+4. **Commit'leyip gönderin**, isterseniz sürümü etiketleyin:
    ```powershell
    git tag v1.0.1
    git push origin main v1.0.1
    ```
-6. **Play Console'a yükleyin.** Önce dahili test kanalına yükleyip gerçek telefonda deneyin, sonra üretime alın.
+5. **Play Console'a yükleyin.** Önce dahili test kanalına yükleyip gerçek telefonda deneyin, sonra üretime alın.
 
 ## İmzalama
 
-| Dosya | Yeri | Git'te mi? |
-|---|---|---|
-| Yükleme anahtarı | `%USERPROFILE%\keys\viki-upload.jks` (takma adı `upload`) | Hayır |
-| Anahtar ayarı ve şifre | `android\key.properties` | Hayır |
-| İmza yapılandırması | `android/app/build.gradle.kts` | Evet |
+İmza altyapısı bu projenin dışında, bütün uygulamalar için ortak: `A:\FlutterDeveloper\PlayStore`
 
-`key.properties` yoksa release derlemesi uyarı verip **debug anahtarıyla** imzalar. Derleme başarılı görünür ama Play paketi reddeder. Bu yüzden imzayı her seferinde doğrulayın.
+| Dosya | Görevi |
+|---|---|
+| `upload.jks` | Ortak keystore. Her uygulamanın ayrı anahtarı var; Viki'nin takma adı `viki` |
+| `paketle.ps1` | Derler, imzalar ve imzayı doğrular |
+| `yeni-anahtar.ps1` | Keystore'a yeni uygulama anahtarı ekler |
 
-### İmzayı doğrulama
+Şifre her seferinde sorulur, hiçbir dosyaya yazılmaz. Gradle release derlemesini **debug anahtarıyla** imzalar; `paketle.ps1` bu imzayı kaldırıp yükleme anahtarıyla imzalar. Bu yüzden `build\` altındaki `.aab` dosyasını Play'e yüklemeyin, `cikti` klasöründekini yükleyin.
 
-`keytool` Android Studio ile gelir; yolu `flutter doctor -v` çıktısındaki "Java binary at" satırındaki klasördür.
+Viki yükleme anahtarının SHA-256 parmak izi (19 Aralık 2026'da oluşturuldu):
+`9F:30:D8:A7:DC:90:35:DF:B6:C1:A4:0D:91:25:3C:FE:AD:2D:84:2A:69:BB:63:5A:81:21:B7:CD:A3:40:0D:CF`
 
-```powershell
-& "<java klasörü>\keytool.exe" -printcert -jarfile build\app\outputs\bundle\release\app-release.aab
-```
+### İmzayı elle doğrulama
 
-- `CN=Emre Mumcu`: doğru
-- `CN=Android Debug`: yüklemeyin, `key.properties` eksik
-
-Yükleme anahtarının SHA-256 parmak izi:
-`21:2C:EA:62:2A:D9:5E:FA:55:18:B0:1D:EA:C1:2A:FD:8C:74:17:F9:FC:19:D7:E7:59:D4:91:48:B1:77:5C:19`
-
-### Başka bir bilgisayara geçme
-
-Yeni anahtar **oluşturmayın**. `viki-upload.jks` dosyasını yedekten kopyalayın ve `android\key.properties` dosyasını elle yazın:
-
-```properties
-storeFile=C:/Users/KULLANICI/keys/viki-upload.jks
-storePassword=SIFRE
-keyAlias=upload
-keyPassword=SIFRE
-```
-
-Yolda `/` kullanın. Şifrede `\` varsa `\\` olarak yazın. İki şifre aynıdır.
-
-### Anahtarı ilk kez oluşturma
-
-Bu adım 16 Aralık 2026'da yapıldı. Yalnızca anahtar kaybolursa veya değiştirilecekse gerekir:
+`paketle.ps1` bunu kendisi yapar. Elinizdeki bir paketi sonradan kontrol etmek için (`keytool`, `flutter doctor -v` çıktısındaki "Java binary at" klasöründedir):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tool\make_keystore.ps1
+& "<java klasörü>\keytool.exe" -printcert -jarfile A:\FlutterDeveloper\PlayStore\cikti\viki-1.0.1+2.aab
 ```
 
-Betik var olan dosyaların üzerine yazmaz. Yeni anahtarla yükleme yapmadan önce Play Console'dan (Play App Signing) yükleme anahtarının sıfırlanmasını istemek gerekir.
+Tek `Signer` olmalı ve `SHA256` yukarıdakiyle aynı olmalı. `CN=Android Debug` görürseniz yüklemeyin.
+
+### Yedek ve başka bilgisayara geçme
+
+`upload.jks` ve şifresi bilgisayar dışında da yedekli olmalı. Yeni bilgisayarda `PlayStore` klasörünü yedekten kopyalayın, yeni anahtar **oluşturmayın**.
+
+Anahtar kaybolursa `.\yeni-anahtar.ps1 viki` ile yenisini oluşturun ve yükleme yapmadan önce Play Console'dan (Play App Signing) yükleme anahtarının sıfırlanmasını isteyin.
 
 ## Telefonda deneme
 

@@ -28,8 +28,8 @@ flutter run
 flutter build apk --release
 ```
 
-For a Google Play release, create the upload key once with `tool/make_keystore.ps1`, then run
-`flutter build appbundle --release`. Without a key, release builds use the debug key.
+Release builds are signed with the debug key. For Google Play, the bundle is signed with the upload
+key outside this project; see [dev-note.md](dev-note.md) (Turkish).
 
 The app icons are drawn by `tool/make_icons.ps1`.
 
