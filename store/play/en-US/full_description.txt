@@ -1,28 +1,34 @@
-Viki helps you keep track of your body mass index, weight and medicines in one clear, visual app. You do not need an account, and your data stays on your device.
+Viki keeps your medicines, body mass index (BMI) and measurements in one simple, visual app. No account needed, and your data stays on your device.
+
+MEDICINE REMINDER
+• Notifications when a dose is due: tap "Taken" or snooze for 15 minutes
+• Optional repeats, up to 3 times, until you mark the dose
+• Days of the week, every few days or as needed
+• End date, pause and supply tracking with a warning before you run out
+• Home screen widget with your next medicine
 
 BODY MASS INDEX (BMI)
-• Color gauge and a body figure that changes with your BMI
+• Colored gauge and a body figure that changes with your BMI
+• A short explanation of what the result means
 • Ages 5-19: assessed for age and sex with the World Health Organization (WHO) growth reference, including percentile
-• Adults: WHO classes, healthy weight range, estimated body fat and resting energy
-• Calculate for someone else without saving anything
+• Adults: WHO classes, healthy weight range, estimated body fat, resting energy and waist-to-height ratio
 
-WEIGHT TRACKING
-• Chart with your healthy range and your goal
-• View 1 month, 3 months, 1 year or everything
-• Progress to your goal, change, lowest and highest weight
+MEASUREMENTS
+• Weight: chart with your goal, progress and healthy range
+• Blood pressure and pulse, blood glucose, waist
+• kg/cm or lb/in, mg/dL or mmol/L
 
-MEDICINE TRACKING
-• Tablets, syrup, injections, drops and more
-• Several times a day, on the days you choose
-• Notification when a dose is due
-• Mark doses as taken with one tap and see the last 7 days
+FOR YOUR FAMILY
+• Separate profiles for your child, partner or parents
+• PDF report of the last 3 months to take to your doctor
 
 PRIVACY
 • No ads, no tracking, no account
 • The app does not request internet access
+• You create your own backup file and choose where to keep it
 • Delete all your data whenever you like
 
 English, Turkish and German. Light and dark theme. Open source (MIT license).
 
 IMPORTANT
-Viki is not a medical device and does not diagnose, treat, cure or prevent any condition. It is for information only and does not replace medical advice. BMI can mislead during pregnancy or with high muscle mass. Talk to your doctor before making decisions about your health or changing your medicines. Reminders can be delayed by device settings, so do not rely on this app alone for critical medicines.
+Viki is not a medical device and does not diagnose, treat, cure or prevent any condition. It does not measure blood pressure or glucose; it only records the values you enter. It is for information only and does not replace medical advice. BMI can mislead during pregnancy or with high muscle mass. Talk to your doctor before making health decisions or changing your medicines. Reminders can be delayed by device settings, so do not rely on this app alone for life-critical medicines.

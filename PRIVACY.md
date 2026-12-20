@@ -2,7 +2,7 @@
 
 [English](#english) · [Türkçe](#türkçe) · [Deutsch](#deutsch)
 
-App: Viki (`net.mumcu.viki`) · Developer: Emre Mumcu · Effective: 16 December 2026
+App: Viki (`net.mumcu.viki`) · Developer: Emre Mumcu · Effective: 20 December 2026
 
 ## English
 
@@ -10,12 +10,12 @@ App: Viki (`net.mumcu.viki`) · Developer: Emre Mumcu · Effective: 16 December 
 
 ### What Viki stores
 
-- **Profile:** sex, date of birth, height and target weight
-- **Weight records:** date, weight and height
-- **Medicines:** name, dose, form, schedule and the doses you mark as taken
-- **Settings:** language, theme and reminders
+- **Profiles:** an optional name, sex, date of birth, height and target weight, for you and for family members you add
+- **Measurements:** weight, waist, blood pressure, pulse and blood glucose with date and time
+- **Medicines:** name, dose, form, schedule, remaining supply and when you marked a dose as taken
+- **Settings:** language, theme, units and reminders
 
-Viki uses this data only to calculate and show your results and to remind you of your medicines. You do not need an account, and Viki does not ask for your name or email address.
+Viki uses this data only to calculate and show your results and to remind you of your medicines. You do not need an account, and Viki does not ask for your email address. Enter data about another person only with their consent or as their guardian.
 
 ### What Viki does not do
 
@@ -24,7 +24,7 @@ Viki uses this data only to calculate and show your results and to remind you of
 
 ### Permissions
 
-- **Notifications:** to show medicine reminders. A reminder shows the medicine name and dose, which may be visible on your lock screen depending on your device settings.
+- **Notifications:** to show medicine reminders. A reminder shows the medicine name and dose, which may be visible on your lock screen depending on your device settings. With several profiles it also shows the person's name. The optional home screen widget shows the next medicine to anyone who can see your screen.
 - **Exact alarms** (Android): to remind you exactly on time.
 - **Run at startup** (Android): to set your reminders again after the device restarts.
 
@@ -34,9 +34,11 @@ Notifications and exact alarms are optional. You can withdraw them in the device
 
 Your data is kept in the app's private storage, which the operating system protects from other apps. Viki does not add its own encryption or password, so please protect your device with a screen lock. The data is excluded from cloud backup. When you move to a new phone, the transfer tool of your device may copy it directly to the new phone.
 
+You can save a backup file or a PDF report yourself (Android). You choose where it goes, and Viki keeps no link to it. These files are not encrypted and contain health information. If you save them to a cloud folder or pass them on, the rules of that service or person apply.
+
 ### Deleting your data
 
-Your data stays until you delete it. You can delete single records, or everything under **More > Delete all data**. Uninstalling the app also removes its data. The developer holds no copy, and so cannot view, restore or delete your data for you.
+Your data stays until you delete it. You can delete single records, or everything under **More > Delete all data**. Uninstalling the app also removes its data. Backup files and reports you saved elsewhere stay there until you delete them. The developer holds no copy, and so cannot view, restore or delete your data for you.
 
 ### Children
 
@@ -56,12 +58,12 @@ If this policy changes, the new version is published on this page with a new dat
 
 ### Viki neleri saklar
 
-- **Profil:** cinsiyet, doğum tarihi, boy ve hedef kilo
-- **Kilo kayıtları:** tarih, kilo ve boy
-- **İlaçlar:** ad, doz, tür, kullanım saatleri ve alındı olarak işaretlediğiniz dozlar
-- **Ayarlar:** dil, tema ve hatırlatıcılar
+- **Profiller:** sizin ve eklediğiniz aile üyelerinin isteğe bağlı adı, cinsiyeti, doğum tarihi, boyu ve hedef kilosu
+- **Ölçümler:** tarih ve saatiyle kilo, bel, tansiyon, nabız ve kan şekeri
+- **İlaçlar:** ad, doz, tür, kullanım planı, kalan miktar ve bir dozu ne zaman alındı olarak işaretlediğiniz
+- **Ayarlar:** dil, tema, birimler ve hatırlatıcılar
 
-Viki bu verileri yalnızca sonuçlarınızı hesaplayıp göstermek ve ilaçlarınızı hatırlatmak için kullanır. Hesap açmanız gerekmez; Viki adınızı veya e-posta adresinizi sormaz.
+Viki bu verileri yalnızca sonuçlarınızı hesaplayıp göstermek ve ilaçlarınızı hatırlatmak için kullanır. Hesap açmanız gerekmez; Viki e-posta adresinizi sormaz. Başka birine ait bilgileri yalnızca onun onayıyla veya vasisi olarak girin.
 
 ### Viki neleri yapmaz
 
@@ -70,7 +72,7 @@ Viki bu verileri yalnızca sonuçlarınızı hesaplayıp göstermek ve ilaçlar�
 
 ### İzinler
 
-- **Bildirimler:** ilaç hatırlatmalarını göstermek için. Hatırlatmada ilacın adı ve dozu yazar; cihaz ayarlarınıza bağlı olarak kilit ekranında görünebilir.
+- **Bildirimler:** ilaç hatırlatmalarını göstermek için. Hatırlatmada ilacın adı ve dozu yazar; cihaz ayarlarınıza bağlı olarak kilit ekranında görünebilir. Birden fazla profil varsa kişinin adı da yazar. İsteğe bağlı ana ekran araç takımı, sıradaki ilacı ekranınızı gören herkese gösterir.
 - **Tam zamanlı alarmlar** (Android): tam saatinde hatırlatmak için.
 - **Başlangıçta çalışma** (Android): cihaz yeniden başladığında hatırlatıcıları yeniden kurmak için.
 
@@ -80,9 +82,11 @@ Bildirim ve tam zamanlı alarm izinleri isteğe bağlıdır. Bunları cihaz ayar
 
 Verileriniz, işletim sisteminin diğer uygulamalardan koruduğu özel uygulama alanında tutulur. Viki ayrıca şifreleme veya parola eklemez; bu nedenle cihazınızı ekran kilidiyle koruyun. Veriler bulut yedeğine dahil edilmez. Yeni bir telefona geçerken cihazınızın aktarım aracı verileri doğrudan yeni telefona kopyalayabilir.
 
+Kendiniz bir yedek dosyası veya PDF rapor kaydedebilirsiniz (Android). Nereye kaydedileceğini siz seçersiniz; Viki dosyayla bağlantısını sürdürmez. Bu dosyalar şifreli değildir ve sağlık bilgisi içerir. Bunları bir bulut klasörüne kaydeder veya başkasına verirseniz o hizmetin veya kişinin kuralları geçerli olur.
+
 ### Verilerinizi silme
 
-Verileriniz siz silene kadar saklanır. Kayıtları tek tek veya **Diğer > Tüm verileri sil** ile topluca silebilirsiniz. Uygulamayı kaldırmak da verilerini siler. Geliştiricide bir kopya bulunmaz; bu nedenle geliştirici verilerinizi sizin için görüntüleyemez, geri getiremez veya silemez.
+Verileriniz siz silene kadar saklanır. Kayıtları tek tek veya **Diğer > Tüm verileri sil** ile topluca silebilirsiniz. Uygulamayı kaldırmak da verilerini siler. Başka yere kaydettiğiniz yedekler ve raporlar siz silene kadar orada kalır. Geliştiricide bir kopya bulunmaz; bu nedenle geliştirici verilerinizi sizin için görüntüleyemez, geri getiremez veya silemez.
 
 ### Çocuklar
 
@@ -102,12 +106,12 @@ Bu politika değişirse yeni sürümü, yeni tarihiyle bu sayfada yayımlanır. 
 
 ### Was Viki speichert
 
-- **Profil:** Geschlecht, Geburtsdatum, Größe und Zielgewicht
-- **Gewichtseinträge:** Datum, Gewicht und Größe
-- **Medikamente:** Name, Dosis, Form, Einnahmezeiten und die als eingenommen markierten Dosen
-- **Einstellungen:** Sprache, Design und Erinnerungen
+- **Profile:** optionaler Name, Geschlecht, Geburtsdatum, Größe und Zielgewicht von dir und von Familienmitgliedern, die du hinzufügst
+- **Messwerte:** Gewicht, Taille, Blutdruck, Puls und Blutzucker mit Datum und Uhrzeit
+- **Medikamente:** Name, Dosis, Form, Einnahmeplan, Vorrat und wann du eine Dosis als eingenommen markiert hast
+- **Einstellungen:** Sprache, Design, Einheiten und Erinnerungen
 
-Viki nutzt diese Daten nur, um deine Ergebnisse zu berechnen und anzuzeigen und dich an deine Medikamente zu erinnern. Du brauchst kein Konto, und Viki fragt nicht nach deinem Namen oder deiner E-Mail-Adresse.
+Viki nutzt diese Daten nur, um deine Ergebnisse zu berechnen und anzuzeigen und dich an deine Medikamente zu erinnern. Du brauchst kein Konto, und Viki fragt nicht nach deiner E-Mail-Adresse. Gib Daten anderer Personen nur mit deren Einwilligung oder als Sorgeberechtigte ein.
 
 ### Was Viki nicht tut
 
@@ -116,7 +120,7 @@ Viki nutzt diese Daten nur, um deine Ergebnisse zu berechnen und anzuzeigen und 
 
 ### Berechtigungen
 
-- **Mitteilungen:** um Medikamenten-Erinnerungen anzuzeigen. Eine Erinnerung enthält Name und Dosis des Medikaments und kann je nach Geräteeinstellung auf dem Sperrbildschirm sichtbar sein.
+- **Mitteilungen:** um Medikamenten-Erinnerungen anzuzeigen. Eine Erinnerung enthält Name und Dosis des Medikaments und kann je nach Geräteeinstellung auf dem Sperrbildschirm sichtbar sein. Bei mehreren Profilen steht dort auch der Name der Person. Das optionale Widget zeigt das nächste Medikament allen, die deinen Bildschirm sehen.
 - **Exakte Alarme** (Android): um dich pünktlich zu erinnern.
 - **Beim Start ausführen** (Android): um Erinnerungen nach einem Neustart des Geräts wieder einzurichten.
 
@@ -126,9 +130,11 @@ Mitteilungen und exakte Alarme sind freiwillig. Du kannst sie jederzeit in den G
 
 Deine Daten liegen im privaten Speicher der App, den das Betriebssystem vor anderen Apps schützt. Viki verwendet keine eigene Verschlüsselung und kein eigenes Passwort. Schütze dein Gerät daher mit einer Bildschirmsperre. Die Daten sind von der Cloud-Sicherung ausgenommen. Beim Wechsel auf ein neues Telefon kann das Übertragungsprogramm deines Geräts sie direkt auf das neue Telefon kopieren.
 
+Du kannst selbst eine Sicherungsdatei oder einen PDF-Bericht speichern (Android). Du bestimmst den Ort; Viki behält keine Verbindung zur Datei. Diese Dateien sind nicht verschlüsselt und enthalten Gesundheitsdaten. Wenn du sie in einem Cloud-Ordner speicherst oder weitergibst, gelten die Regeln dieses Dienstes oder dieser Person.
+
 ### Daten löschen
 
-Deine Daten bleiben gespeichert, bis du sie löschst. Du kannst einzelne Einträge löschen oder alles unter **Mehr > Alle Daten löschen**. Auch beim Deinstallieren werden die Daten der App entfernt. Der Entwickler besitzt keine Kopie und kann deine Daten daher nicht für dich einsehen, wiederherstellen oder löschen.
+Deine Daten bleiben gespeichert, bis du sie löschst. Du kannst einzelne Einträge löschen oder alles unter **Mehr > Alle Daten löschen**. Auch beim Deinstallieren werden die Daten der App entfernt. Sicherungen und Berichte, die du anderswo gespeichert hast, bleiben dort, bis du sie löschst. Der Entwickler besitzt keine Kopie und kann deine Daten daher nicht für dich einsehen, wiederherstellen oder löschen.
 
 ### Kinder
 

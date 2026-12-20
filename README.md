@@ -1,21 +1,24 @@
 # Viki
 
-A visual body mass index (BMI), weight and medication tracker for Android and iOS, built with Flutter.
+A visual medication, body mass index (BMI) and measurement tracker for Android and iOS, built with Flutter.
 
-- **BMI by age and sex**: WHO adult classes, and the WHO 2007 BMI-for-age reference (boys/girls) for ages 5-19
-- **Weight tracking**: chart, goal and history
-- **Medication tracking**: daily schedule, adherence and local reminders
+- **Medicines**: reminders with "Taken" and "Snooze" buttons, flexible plans (weekdays, every few days, as needed), end date, pause, supply tracking and a home screen widget
+- **BMI**: WHO adult classes, and the WHO 2007 BMI-for-age reference (boys/girls) for ages 5-19, with a plain explanation
+- **Measurements**: weight with goal and healthy range, waist, blood pressure, glucose; metric or imperial
+- **Family**: separate profiles on one device
+- **Files**: PDF report for the doctor, backup and restore
 - **Languages**: Turkish, English, German. Follows the device language, English otherwise
 - **Private**: all data stays on the device
 
-No third-party packages are used; storage and notifications go through a small native bridge.
+No third-party packages are used; storage, notifications, files and the widget go through a small
+native bridge. Notification buttons, files and the widget are Android only so far.
 
 ## Screenshots
 
 | | | |
 |:---:|:---:|:---:|
-| <img src="store/play/en-US/kurumsal/en_1_overview.png" width="260" alt="BMI gauge, body figure and today's medicines"> | <img src="store/play/en-US/kurumsal/en_2_weight.png" width="260" alt="Weight chart with goal and healthy range"> | <img src="store/play/en-US/kurumsal/en_3_medicines.png" width="260" alt="Daily medicine list with weekly progress"> |
-| <img src="store/play/en-US/kurumsal/en_5_calculator.png" width="260" alt="BMI calculator with sex, age, height and weight"> | <img src="store/play/tr-TR/kurumsal/tr_6_dark_theme.png" width="260" alt="Overview in Turkish, dark theme"> | <img src="store/play/de-DE/kurumsal/de_2_weight.png" width="260" alt="Weight page in German"> |
+| <img src="store/play/en-US/kurumsal/en_1_overview.png" width="260" alt="Next medicine, low supply and BMI gauge"> | <img src="store/play/en-US/kurumsal/en_2_weight.png" width="260" alt="Weight chart with goal and healthy range"> | <img src="store/play/en-US/kurumsal/en_3_medicines.png" width="260" alt="Daily medicine list grouped by time of day"> |
+| <img src="store/play/en-US/kurumsal/en_5_blood_pressure.png" width="260" alt="Blood pressure chart"> | <img src="store/play/tr-TR/kurumsal/tr_7_dark_theme.png" width="260" alt="Overview in Turkish, dark theme"> | <img src="store/play/de-DE/kurumsal/de_6_child.png" width="260" alt="Overview of a child in German"> |
 
 The screenshots show made-up sample data.
 

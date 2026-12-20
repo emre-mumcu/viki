@@ -1,1 +1,1 @@
-BMI by age and sex, weight tracking and medicine reminders. Works offline.
+Medicine reminder, BMI calculator, weight and blood pressure log. Offline.

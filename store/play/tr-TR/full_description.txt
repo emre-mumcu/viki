@@ -1,28 +1,34 @@
-Viki; vücut kitle endeksinizi, kilonuzu ve ilaçlarınızı tek yerde, görsel ve sade bir şekilde takip etmenizi sağlar. Hesap açmanız gerekmez ve verileriniz cihazınızda kalır.
+Viki; ilaçlarınızı, vücut kitle indeksinizi (VKİ) ve ölçümlerinizi tek yerde, görsel ve sade bir şekilde takip etmenizi sağlar. Hesap açmanız gerekmez ve verileriniz cihazınızda kalır.
 
-VÜCUT KİTLE ENDEKSİ (VKİ)
+İLAÇ HATIRLATICI
+• Saati gelince bildirim; bildirimden "Aldım" deyin veya 15 dakika erteleyin
+• İsterseniz işaretlenene kadar en çok 3 kez yeniden hatırlatma
+• Haftanın günleri, birkaç günde bir veya gerektiğinde kullanım
+• Bitiş tarihi, duraklatma ve kalan ilaç takibi: bitmeden önce uyarır
+• Sıradaki ilacı gösteren ana ekran araç takımı
+
+VÜCUT KİTLE İNDEKSİ (VKİ)
 • Renkli gösterge ve VKİ'nize göre değişen vücut silüeti
+• Sonucun ne anlama geldiğini anlatan kısa açıklama
 • 5-19 yaş için Dünya Sağlık Örgütü (WHO) büyüme referansıyla yaşa ve cinsiyete özel değerlendirme ve persentil
-• Yetişkinler için WHO sınıfları, sağlıklı kilo aralığı, tahmini vücut yağı ve bazal metabolizma
-• Başkası için kaydetmeden hesaplama
+• Yetişkinler için WHO vücut kitle endeksi sınıfları, sağlıklı kilo aralığı, tahmini vücut yağı, bazal metabolizma ve bel/boy oranı
 
-KİLO TAKİBİ
-• Sağlıklı aralığı ve hedefinizi gösteren grafik
-• 1 ay, 3 ay, 1 yıl veya tüm kayıtlar
-• Hedefe ilerleme, değişim, en düşük ve en yüksek kilo
+ÖLÇÜMLER
+• Kilo: hedef, ilerleme ve sağlıklı aralığı gösteren grafik
+• Tansiyon ve nabız, kan şekeri, bel çevresi
+• kg/cm veya lb/inç, mg/dL veya mmol/L
 
-İLAÇ TAKİBİ
-• Tablet, şurup, iğne, damla ve diğerleri
-• Günde birden fazla saat, istediğiniz günler
-• Saati gelince bildirim
-• Alınan dozları tek dokunuşla işaretleme ve son 7 günün özeti
+AİLENİZ İÇİN
+• Çocuğunuzu, eşinizi veya ebeveyninizi ayrı profillerde takip edin
+• Doktora götürmek için son 3 ayı özetleyen PDF rapor
 
 GİZLİLİK
 • Reklam yok, izleme yok, hesap yok
 • Uygulama internet izni istemez
+• Yedek dosyanızı kendiniz oluşturur, istediğiniz yere kaydedersiniz
 • Tüm verilerinizi istediğiniz zaman silebilirsiniz
 
 Türkçe, İngilizce ve Almanca. Açık ve koyu tema. Açık kaynaklı (MIT lisansı).
 
 ÖNEMLİ
-Viki bir tıbbi cihaz değildir; hastalıkları teşhis veya tedavi etmez, önlemez. Yalnızca bilgilendirme amaçlıdır ve doktor tavsiyesinin yerini tutmaz. VKİ hamilelikte ve yoğun kas kütlesinde yanıltıcı olabilir. Sağlığınızla ilgili kararlardan ve ilaç değişikliklerinden önce doktorunuza danışın. Hatırlatmalar cihaz ayarları nedeniyle gecikebilir; hayati önemdeki ilaçlar için yalnızca bu uygulamaya güvenmeyin.
+Viki bir tıbbi cihaz değildir; hastalıkları teşhis veya tedavi etmez, önlemez. Tansiyon ve kan şekerini ölçmez, yalnızca sizin girdiğiniz değerleri kaydeder. Bilgilendirme amaçlıdır ve doktor tavsiyesinin yerini tutmaz. VKİ hamilelikte ve yoğun kas kütlesinde yanıltıcı olabilir. Sağlığınızla ilgili kararlardan ve ilaç değişikliklerinden önce doktorunuza danışın. Hatırlatmalar cihaz ayarları nedeniyle gecikebilir; hayati önemdeki ilaçlar için yalnızca bu uygulamaya güvenmeyin.

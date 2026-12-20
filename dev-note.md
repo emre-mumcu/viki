@@ -7,8 +7,8 @@ Viki'yi derleme, imzalama ve Google Play'de yayımlama adımları. Komutlar Powe
 ## Yeni sürüm yayımlama
 
 1. **Sürümü artırın.** İki yerde:
-   - `pubspec.yaml`: `version: 1.0.1+2`. `+` işaretinden sonraki sürüm kodu her yüklemede artmalı; Play aynı kodu ikinci kez kabul etmez.
-   - `lib/pages/about_page.dart`: `appVersion = '1.0.1'` (Hakkında sayfasında görünür).
+   - `pubspec.yaml`: örneğin `version: 1.1.1+3`. `+` işaretinden sonraki sürüm kodu her yüklemede artmalı; Play aynı kodu ikinci kez kabul etmez.
+   - `lib/pages/about_page.dart`: `appVersion = '1.1.1'` (Hakkında sayfasında görünür).
 2. **Kontrol edin:**
    ```powershell
    flutter analyze
@@ -18,11 +18,11 @@ Viki'yi derleme, imzalama ve Google Play'de yayımlama adımları. Komutlar Powe
    ```powershell
    powershell -ExecutionPolicy Bypass -File <PlayStore>\paketle.ps1 .
    ```
-   Çıktı: `<PlayStore>\cikti\viki-1.0.1+2.aab`
+   Çıktı: `<PlayStore>\cikti\viki-1.1.1+3.aab`
 4. **Commit'leyip gönderin**, isterseniz sürümü etiketleyin:
    ```powershell
-   git tag v1.0.1
-   git push origin main v1.0.1
+   git tag v1.1.1
+   git push origin main v1.1.1
    ```
 5. **Play Console'a yükleyin.** Önce dahili test kanalına yükleyip gerçek telefonda deneyin, sonra üretime alın.
 
@@ -46,7 +46,7 @@ Viki yükleme anahtarının SHA-256 parmak izi (19 Aralık 2026'da oluşturuldu)
 `paketle.ps1` bunu kendisi yapar. Elinizdeki bir paketi sonradan kontrol etmek için (`keytool`, `flutter doctor -v` çıktısındaki "Java binary at" klasöründedir):
 
 ```powershell
-& "<java klasörü>\keytool.exe" -printcert -jarfile "<PlayStore>\cikti\viki-1.0.1+2.aab"
+& "<java klasörü>\keytool.exe" -printcert -jarfile "<PlayStore>\cikti\viki-1.1.1+3.aab"
 ```
 
 Tek `Signer` olmalı ve `SHA256` yukarıdakiyle aynı olmalı. `CN=Android Debug` görürseniz yüklemeyin.
@@ -68,20 +68,22 @@ Telefonda farklı anahtarla imzalanmış bir sürüm varsa (debug veya Play'den 
 
 Her sürümde gerçek telefonda bakılacaklar:
 - İlaç hatırlatıcısı uygulama kapalıyken ve telefon yeniden başladıktan sonra geliyor mu?
+- Bildirimdeki "Aldım" uygulama kapalıyken de kaydediliyor mu, "15 dk ertele" geri geliyor mu?
 - Eski sürümün üzerine güncelleyince kayıtlar duruyor mu?
+- Yedek alınıp geri yüklenebiliyor mu?
 
 ## Mağaza sayfası
 
 Hepsi `store/play` klasöründe:
 
 - `tr-TR`, `en-US`, `de-DE`: ekran görüntüleri, `title.txt` (en çok 30 karakter), `short_description.txt` (80), `full_description.txt` (4000)
-- `<dil>/kurumsal`: lacivert çerçeveli 6 ekran görüntüsü ve o dilin tanıtım görseli. **Play'e bunlar yüklenir**. Görsel adları dil koduyla başlar (ör. `tr_1_overview.png`)
+- `<dil>/kurumsal`: lacivert çerçeveli 7 ekran görüntüsü ve o dilin tanıtım görseli. **Play'e bunlar yüklenir**. Görsel adları dil koduyla başlar (ör. `tr_1_overview.png`)
 - `icon-512.png`: uygulama simgesi (bütün dillerde aynı)
 - Dil klasörlerindeki çerçevesiz görüntüler ve `feature-graphic.png`: sade yedek set
 
 **Gizlilik politikası adresi:** <https://github.com/emre-mumcu/viki/blob/main/PRIVACY.md>. Uygulama da bu adresi açar; dosyayı taşırsanız `lib/pages/more_page.dart` içindeki bağlantıyı da güncelleyin.
 
-**Formlar:** Veri toplanmıyor ve paylaşılmıyor. Sağlık beyanında kilo ve ilaç takibi belirtilmeli. İnternet izni, analiz veya reklam eklenirse politika, veri güvenliği formu ve mağaza metinleri de değişmeli.
+**Formlar:** Veri toplanmıyor ve paylaşılmıyor. Yedek ve PDF dosyalarını kullanıcı kendisi kaydeder, uygulama bir yere göndermez. Sağlık beyanında kilo, ilaç, tansiyon ve kan şekeri takibi belirtilmeli. İnternet izni, analiz veya reklam eklenirse politika, veri güvenliği formu ve mağaza metinleri de değişmeli.
 
 ### İkonları yeniden üretme
 
@@ -107,7 +109,7 @@ adb shell wm density reset
 
 ## iOS
 
-Kod hazır ama henüz derlenmedi ve denenmedi. Mac, Xcode ve Apple Developer hesabı gerekir. İlk denemede `ios/Runner/AppDelegate.swift` içindeki depolama ve hatırlatıcılara bakın.
+Kod hazır ama henüz derlenmedi ve denenmedi. Bildirim düğmeleri, yedek, PDF ve araç takımı yalnızca Android'de var; iOS'ta ilgili satırlar gizlenir. Mac, Xcode ve Apple Developer hesabı gerekir. İlk denemede `ios/Runner/AppDelegate.swift` içindeki depolama ve hatırlatıcılara bakın.
 
 ## Yeni bileşen ekleme
 
