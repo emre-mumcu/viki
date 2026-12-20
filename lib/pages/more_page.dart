@@ -106,6 +106,7 @@ class MorePage extends StatelessWidget {
                       title: Text(l.report),
                       subtitle: Text(l.reportSub),
                       onTap: () => saveReport(context)),
+                  const CloudBackupTile(),
                   ListTile(
                       leading: const Icon(Icons.save_alt),
                       title: Text(l.backup),

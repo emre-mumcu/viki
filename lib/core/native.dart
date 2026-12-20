@@ -47,6 +47,10 @@ abstract final class Native {
   static Future<bool> canRemindExactly() async =>
       await _channel.invokeMethod<bool>('canRemindExactly') ?? true;
 
+  /// Whether the phone can encrypt a cloud backup; needs a screen lock.
+  static Future<bool> canBackUp() async =>
+      await _channel.invokeMethod<bool>('canBackUp') ?? false;
+
   /// Offers to put the widget on the home screen; false if not supported.
   static Future<bool> pinWidget() async =>
       await _channel.invokeMethod<bool>('pinWidget') ?? false;

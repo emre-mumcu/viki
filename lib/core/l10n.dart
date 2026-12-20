@@ -232,8 +232,10 @@ class L10n {
       'Bütün kişilerin profil, ölçüm ve ilaç kayıtları kalıcı olarak silinir. Bu işlem geri alınamaz.',
       'All profiles, measurements and medicine records are permanently deleted. This cannot be undone.',
       'Alle Profile, Messwerte und Medikamentendaten werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.');
-  String get privacy => _t('Verileriniz yalnızca bu cihazda saklanır.',
-      'Your data stays on this device only.', 'Deine Daten bleiben nur auf diesem Gerät.');
+  String get privacy => _t(
+      'Verileriniz bu cihazda saklanır ve geliştiriciye gönderilmez.',
+      'Your data is stored on this device and never sent to the developer.',
+      'Deine Daten werden auf diesem Gerät gespeichert und nie an den Entwickler gesendet.');
   String get privacyPolicy =>
       _t('Gizlilik politikası', 'Privacy policy', 'Datenschutzerklärung');
   String get about => _t('Hakkında', 'About', 'Über');
@@ -459,6 +461,24 @@ class L10n {
       'Halte eine freie Stelle auf dem Startbildschirm gedrückt und wähle Viki bei den Widgets.');
 
   // Backup and report
+  String get cloud =>
+      _t('Google yedeklemesi', 'Google backup', 'Google-Sicherung');
+  String get cloudSub => _t(
+      'Kayıtlar uçtan uca şifreli olarak kendi Google hesabınıza yedeklenir ve uygulamayı yeniden kurunca geri gelir.',
+      'Records are backed up to your own Google account with end-to-end encryption and return when you reinstall the app.',
+      'Einträge werden Ende-zu-Ende-verschlüsselt in deinem Google-Konto gesichert und kommen bei einer Neuinstallation zurück.');
+  String get cloudNotPossible => _t(
+      'Şifreli yedek için Android 9 veya üstü ve ekran kilidi (PIN, desen veya şifre) gerekir. Bunlar olmadan yedek alınmaz.',
+      'An encrypted backup needs Android 9 or later and a screen lock (PIN, pattern or password). Nothing is backed up without them.',
+      'Eine verschlüsselte Sicherung braucht Android 9 oder neuer und eine Displaysperre (PIN, Muster oder Passwort). Ohne sie wird nichts gesichert.');
+  String get cloudOn => _t(
+      'Açıldı. Android genellikle günde bir kez, şarjda ve Wi-Fi\'dayken yedekler. Telefon ayarlarında Google yedeklemesi de açık olmalı.',
+      'Switched on. Android usually backs up once a day while charging on Wi-Fi. Google backup must also be on in the phone settings.',
+      'Eingeschaltet. Android sichert meist einmal täglich beim Laden im WLAN. Die Google-Sicherung muss auch in den Telefoneinstellungen aktiv sein.');
+  String get cloudOff => _t(
+      'Kapatıldı. Google hesabınızdaki kopya, Android\'in sonraki yedeklemesinde boşaltılır.',
+      'Switched off. The copy in your Google account is emptied at the next Android backup.',
+      'Ausgeschaltet. Die Kopie in deinem Google-Konto wird bei der nächsten Android-Sicherung geleert.');
   String get backup => _t('Yedekle', 'Back up', 'Sichern');
   String get backupSub => _t('Bütün kayıtları bir dosyaya kaydedin',
       'Save all records to a file', 'Alle Einträge in eine Datei speichern');

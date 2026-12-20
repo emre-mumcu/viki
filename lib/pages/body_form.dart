@@ -254,6 +254,10 @@ class _BodyFormPageState extends State<BodyFormPage> {
           const SizedBox(height: 12),
           // Below the form, so that it does not push the sliders away.
           if (!_calculator) ...preview,
+          if (_onboarding && Native.hasFiles) ...[
+            const Card(child: CloudBackupTile()),
+            const SizedBox(height: 12),
+          ],
           Text(_onboarding ? '${l.disclaimer}\n${l.privacy}' : l.disclaimer,
               textAlign: TextAlign.center, style: t.textTheme.bodySmall),
         ]),

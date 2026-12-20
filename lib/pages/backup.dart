@@ -70,3 +70,30 @@ Future<void> restoreBackup(BuildContext context) async {
     say(l.badBackup);
   }
 }
+
+/// Switch for the encrypted backup that Android makes by itself.
+class CloudBackupTile extends StatelessWidget {
+  const CloudBackupTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l, s = context.store;
+    return SwitchListTile(
+        secondary: const Icon(Icons.cloud_upload_outlined),
+        title: Text(l.cloud),
+        subtitle: Text(l.cloudSub),
+        value: s.cloud,
+        onChanged: (on) async {
+          s.set((s) => s.cloud = on);
+          final possible = !on || await Native.canBackUp();
+          if (!context.mounted) return;
+          showMessage(
+              context,
+              !on
+                  ? l.cloudOff
+                  : possible
+                      ? l.cloudOn
+                      : l.cloudNotPossible);
+        });
+  }
+}

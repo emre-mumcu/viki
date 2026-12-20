@@ -31,6 +31,9 @@ class AppStore extends ChangeNotifier {
   /// Blood glucose in mmol/L instead of mg/dL.
   bool mmol = false;
 
+  /// Lets Android back up the records to the Google account of the user.
+  bool cloud = false;
+
   /// Medicine reminders on or off, and repeated while a dose is open.
   bool reminders = true, repeat = true;
 
@@ -87,6 +90,7 @@ class AppStore extends ChangeNotifier {
     repeat = j['repeat'] ?? true;
     imperial = j['imperial'];
     mmol = j['mmol'] ?? false;
+    cloud = j['cloud'] ?? false;
   }
 
   Json _toJson() => {
@@ -95,6 +99,7 @@ class AppStore extends ChangeNotifier {
         'theme': theme,
         'imperial': imperial,
         'mmol': mmol,
+        'cloud': cloud,
         'reminders': reminders,
         'repeat': repeat,
         'active': _active,
@@ -120,7 +125,10 @@ class AppStore extends ChangeNotifier {
   void restore(String data) {
     final j = jsonDecode(data) as Json;
     if (_peopleOf(j).isEmpty) throw const FormatException('No records');
+    // Consent is given per phone and does not come from a file.
+    final consent = cloud;
     _fromJson(j);
+    cloud = consent;
     loadFailed = false;
     _changed();
   }
@@ -218,6 +226,7 @@ class AppStore extends ChangeNotifier {
     Native.syncReminders(items, {
       'on': reminders,
       'repeat': repeat,
+      'cloud': cloud,
       'channel': l.reminders,
       'taken': l.markTaken,
       'snooze': l.snooze,
@@ -235,6 +244,7 @@ class AppStore extends ChangeNotifier {
 
   void wipe() {
     _reset();
+    cloud = false;
     _changed();
     // Also clear the copy that load() may have set aside.
     _pending = _pending

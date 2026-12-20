@@ -85,6 +85,7 @@ class MainActivity : FlutterActivity() {
             }
             "requestNotifications" -> requestNotifications(result)
             "canRemindExactly" -> result.success(Reminders.canBeExact(this))
+            "canBackUp" -> result.success(CloudBackup.isPossible(this))
             "pinWidget" -> result.success(NextDoseWidget.pin(this))
             "openExactSettings" -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
