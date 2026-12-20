@@ -1,12 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n.dart';
+import '../core/models.dart';
+import '../core/native.dart';
 import '../core/store.dart';
 import '../widgets/common.dart';
 import '../widgets/reminder_settings.dart';
 import 'about_page.dart';
+import 'backup.dart';
 import 'body_form.dart';
 import 'license_page.dart';
+import 'people_page.dart';
 
 class MorePage extends StatelessWidget {
   const MorePage({super.key});
@@ -45,8 +49,7 @@ class MorePage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l.tabMore)),
-      body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      body: PageList(
           children: [
             Card(
               child: Column(children: [
@@ -54,6 +57,11 @@ class MorePage extends StatelessWidget {
                     leading: const Icon(Icons.person_outline),
                     title: Text(l.profile),
                     onTap: () => open(const BodyFormPage(BodyFormMode.edit))),
+                ListTile(
+                    leading: const Icon(Icons.group_outlined),
+                    title: Text(l.people),
+                    subtitle: Text(l.peopleSub),
+                    onTap: () => open(const PeoplePage())),
                 ListTile(
                     leading: const Icon(Icons.calculate_outlined),
                     title: Text(l.calculator),
@@ -66,18 +74,51 @@ class MorePage extends StatelessWidget {
             Card(
               child: Column(children: [
                 choice<String?>(Icons.language, l.language, s.language,
-                    {null: l.system, ...L10n.languages}, s.setLanguage),
+                    {null: l.system, ...L10n.languages}, (v) => s.set((s) => s.language = v)),
                 choice<String>(
                     Icons.brightness_6_outlined,
                     l.theme,
                     s.theme,
                     {'system': l.system, 'light': l.light, 'dark': l.dark},
-                    s.setTheme),
+                    (v) => s.set((s) => s.theme = v)),
+                choice<bool?>(
+                    Icons.square_foot,
+                    l.units,
+                    s.imperial,
+                    {null: l.system, false: l.metric, true: l.imperialUnits},
+                    (v) => s.set((s) => s.imperial = v)),
+                choice<bool>(
+                    Icons.bloodtype_outlined,
+                    l.vital(VitalKind.glucose),
+                    s.mmol,
+                    const {false: 'mg/dL', true: 'mmol/L'},
+                    (v) => s.set((s) => s.mmol = v)),
               ]),
             ),
             const SizedBox(height: 12),
             const ReminderSettings(),
             const SizedBox(height: 12),
+            if (Native.hasFiles) ...[
+              Card(
+                child: Column(children: [
+                  ListTile(
+                      leading: const Icon(Icons.picture_as_pdf_outlined),
+                      title: Text(l.report),
+                      subtitle: Text(l.reportSub),
+                      onTap: () => saveReport(context)),
+                  ListTile(
+                      leading: const Icon(Icons.save_alt),
+                      title: Text(l.backup),
+                      subtitle: Text(l.backupSub),
+                      onTap: () => saveBackup(context)),
+                  ListTile(
+                      leading: const Icon(Icons.settings_backup_restore),
+                      title: Text(l.restore),
+                      onTap: () => restoreBackup(context)),
+                ]),
+              ),
+              const SizedBox(height: 12),
+            ],
             Card(
               child: Column(children: [
                 ListTile(

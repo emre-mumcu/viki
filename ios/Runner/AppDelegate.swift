@@ -48,7 +48,12 @@ enum NativeBridge {
       if let url = URL(string: args["url"] as? String ?? "") { UIApplication.shared.open(url) }
       result(nil)
     case "syncReminders":
-      try syncReminders(args["items"] as? String ?? "[]")
+      try syncReminders(
+        args["items"] as? String ?? "[]", settings: args["settings"] as? String ?? "{}")
+      result(nil)
+    case "readInbox":
+      result("[]")
+    case "clearInbox":
       result(nil)
     case "requestNotifications":
       UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { ok, _ in
@@ -71,10 +76,12 @@ enum NativeBridge {
 
   /// Repeating notifications, so they keep coming without opening the app.
   /// iOS keeps at most 64 pending requests.
-  private static func syncReminders(_ json: String) throws {
+  private static func syncReminders(_ json: String, settings: String) throws {
     let items = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]] ?? []
     let center = UNUserNotificationCenter.current()
     center.removeAllPendingNotificationRequests()
+    let switches = try JSONSerialization.jsonObject(with: Data(settings.utf8)) as? [String: Any]
+    if switches?["on"] as? Bool == false { return }
     for item in items {
       guard let id = item["id"] as? String, let minutes = item["minutes"] as? Int,
         let days = item["days"] as? [Int]
@@ -83,6 +90,31 @@ enum NativeBridge {
       content.title = item["title"] as? String ?? ""
       content.body = item["body"] as? String ?? ""
       content.sound = .default
+      let every = item["every"] as? Int ?? 1, from = item["from"] as? Int ?? 0
+      let until = item["until"] as? Int ?? Int.max, anchor = item["anchor"] as? Int ?? 0
+      let now = Date(), calendar = Calendar.current
+      let today = Int(
+        floor((now.timeIntervalSince1970 + Double(TimeZone.current.secondsFromGMT())) / 86400))
+      if every > 1 || from > today || until < today + 400 {
+        // These cannot repeat by themselves; the next dates are set one by one.
+        var left = 8
+        for offset in 0..<400 where left > 0 {
+          let day = today + offset
+          guard day >= from, day <= until, (day - anchor) % every == 0,
+            let date = calendar.date(byAdding: .day, value: offset, to: now),
+            days.contains((calendar.component(.weekday, from: date) + 5) % 7 + 1)
+          else { continue }
+          var when = calendar.dateComponents([.year, .month, .day], from: date)
+          when.hour = minutes / 60
+          when.minute = minutes % 60
+          left -= 1
+          center.add(
+            UNNotificationRequest(
+              identifier: "\(id)-d\(day)", content: content,
+              trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+        }
+        continue
+      }
       // The app counts from Monday = 1, DateComponents from Sunday = 1.
       let weekdays: [Int?] = days.count == 7 ? [nil] : days.map { $0 % 7 + 1 }
       for weekday in weekdays {

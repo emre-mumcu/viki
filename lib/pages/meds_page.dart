@@ -5,6 +5,7 @@ import '../core/store.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import 'med_edit_page.dart';
+import 'people_page.dart';
 
 IconData formIcon(MedForm f) => switch (f) {
       MedForm.pill => Icons.medication,
@@ -13,11 +14,6 @@ IconData formIcon(MedForm f) => switch (f) {
       MedForm.drops => Icons.water_drop,
       MedForm.other => Icons.medical_services,
     };
-
-String timeText(BuildContext c, int minutes) =>
-    MaterialLocalizations.of(c).formatTimeOfDay(
-        TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
-        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(c));
 
 void openMed(BuildContext context, [Medication? m]) => Navigator.push(
     context, MaterialPageRoute(builder: (_) => MedEditPage(m)));
@@ -34,97 +30,119 @@ class _MedsPageState extends State<MedsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l, s = context.store, t = Theme.of(context);
+    final l = context.l, p = context.store.person, t = Theme.of(context);
     final today = dayOf(DateTime.now()), day = addDays(today, -_ago);
-    final doses = s.dosesOn(day);
+    final doses = p.dosesOn(day);
+    final asNeeded = [
+      for (final m in p.meds)
+        if (m.planOn(day)
+            case MedPlan(kind: PlanKind.asNeeded, paused: false))
+          m
+    ];
+    Widget header(String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
+        child: Text(text, style: t.textTheme.titleMedium));
     return Scaffold(
-      appBar: AppBar(title: Text(l.tabMeds)),
-      floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => openMed(context),
-          icon: const Icon(Icons.add),
-          label: Text(l.addMed)),
-      body: s.meds.isEmpty
+      appBar: AppBar(title: PersonTitle(l.tabMeds), actions: [
+        AddAction(l.add, onPressed: () => openMed(context)),
+      ]),
+      body: p.meds.isEmpty
           ? const _Empty()
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-              children: [
-                Panel(
-                  padding: 12,
-                  child: Row(children: [
-                    for (var i = 6; i >= 0; i--)
-                      Expanded(
-                          child: _DayButton(
-                              day: addDays(today, -i),
-                              selected: i == _ago,
-                              onTap: () => setState(() => _ago = i))),
-                  ]),
-                ),
-                const SizedBox(height: 12),
-                TodayCard(day: day),
-                const SizedBox(height: 12),
-                for (final d in doses) ...[
-                  _DoseCard(day: day, dose: d),
+          : PageList(children: [
+              Panel(
+                padding: 12,
+                child: Row(children: [
+                  for (var i = 6; i >= 0; i--)
+                    Expanded(
+                        child: _DayButton(
+                            day: addDays(today, -i),
+                            selected: i == _ago,
+                            onTap: () => setState(() => _ago = i))),
+                ]),
+              ),
+              const SizedBox(height: 12),
+              _DayCard(day),
+              for (final (i, d) in doses.indexed) ...[
+                if (i == 0 ||
+                    l.partOfDay(d.minutes) != l.partOfDay(doses[i - 1].minutes))
+                  header(l.partOfDay(d.minutes))
+                else
                   const SizedBox(height: 8),
-                ],
-                const SizedBox(height: 12),
-                Text(l.myMeds, style: t.textTheme.titleMedium),
-                const SizedBox(height: 8),
+                _DoseCard(day: day, dose: d),
+              ],
+              if (asNeeded.isNotEmpty) ...[
+                header(l.plan(PlanKind.asNeeded)),
                 Card(
                   child: Column(children: [
-                    for (final m in s.meds)
-                      ListTile(
-                        leading: MedIcon(m),
-                        title: Text(m.name),
-                        subtitle: Text([
-                          if (m.dose.isNotEmpty) m.dose,
-                          m.weekdays.length == 7
-                              ? l.everyDay
-                              : (m.weekdays.toList()..sort())
-                                  .map(l.weekday)
-                                  .join(', '),
-                          m.times.map((x) => timeText(context, x)).join(', '),
-                        ].join(' · ')),
-                        trailing: const Icon(Icons.edit_outlined, size: 20),
-                        onTap: () => openMed(context, m),
-                      ),
+                    for (final m in asNeeded)
+                      _AsNeeded(med: m, day: day, isToday: _ago == 0),
                   ]),
                 ),
               ],
-            ),
+              const SizedBox(height: 8),
+              header(l.myMeds),
+              Card(
+                child: Column(children: [
+                  for (final m in p.meds)
+                    ListTile(
+                      leading: MedIcon(m),
+                      title: Text(m.name),
+                      subtitle: Text(l.describe(m,
+                          date: (d) => shortDate(context, d),
+                          time: (x) => timeText(context, x))),
+                      trailing: const Icon(Icons.edit_outlined, size: 20),
+                      onTap: () => openMed(context, m),
+                    ),
+                ]),
+              ),
+            ]),
     );
   }
 }
 
-/// Progress ring with the state of one day.
-class TodayCard extends StatelessWidget {
-  const TodayCard({super.key, required this.day, this.onTap});
-  final DateTime day;
-  final VoidCallback? onTap;
+/// Share of the doses taken on one day.
+class _Ring extends StatelessWidget {
+  const _Ring(this.done, this.total);
+  final int done, total;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l, t = Theme.of(context), c = t.colorScheme;
-    final (done, total) = context.store.progress(day);
-    final all = total > 0 && done == total;
-    return Panel(
-      onTap: onTap,
-      child: Row(children: [
-        SizedBox.square(
-          dimension: 72,
-          child: Stack(fit: StackFit.expand, children: [
-            TweenAnimationBuilder<double>(
-              tween: Tween(end: total == 0 ? 0 : done / total),
-              duration: const Duration(milliseconds: 400),
-              builder: (_, v, _) => CircularProgressIndicator(
-                  value: v,
-                  strokeWidth: 8,
-                  strokeCap: StrokeCap.round,
-                  backgroundColor: c.surfaceContainerHighest),
-            ),
-            Icon(all ? Icons.check_rounded : Icons.medication_outlined,
-                size: 32, color: c.primary),
-          ]),
+    final c = Theme.of(context).colorScheme;
+    return SizedBox.square(
+      dimension: 64,
+      child: Stack(fit: StackFit.expand, children: [
+        TweenAnimationBuilder<double>(
+          tween: Tween(end: total == 0 ? 0 : done / total),
+          duration: const Duration(milliseconds: 400),
+          builder: (_, v, _) => CircularProgressIndicator(
+              value: v,
+              strokeWidth: 7,
+              strokeCap: StrokeCap.round,
+              backgroundColor: c.surfaceContainerHighest),
         ),
+        Icon(
+            total > 0 && done == total
+                ? Icons.check_rounded
+                : Icons.medication_outlined,
+            size: 28,
+            color: c.primary),
+      ]),
+    );
+  }
+}
+
+/// State of one day.
+class _DayCard extends StatelessWidget {
+  const _DayCard(this.day);
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l, t = Theme.of(context);
+    final (done, total) = context.store.person.progress(day);
+    return Panel(
+      child: Row(children: [
+        _Ring(done, total),
         const SizedBox(width: 20),
         Expanded(
           child:
@@ -137,16 +155,136 @@ class TodayCard extends StatelessWidget {
             Text(
                 total == 0
                     ? l.noDoses
-                    : all
+                    : done == total
                         ? l.allTaken
                         : l.taken(done, total),
                 style: t.textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w700)),
           ]),
         ),
-        if (onTap != null) const Icon(Icons.chevron_right),
       ]),
     );
+  }
+}
+
+/// The next medicine with a button to confirm it.
+class NextDoseCard extends StatelessWidget {
+  const NextDoseCard({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l, s = context.store, t = Theme.of(context);
+    final now = DateTime.now(), today = dayOf(now);
+    final (done, total) = s.person.progress(today);
+    final next = s.person.nextDose(now);
+    final day = next?.$1 ?? today, dose = next?.$2;
+    final isToday = day == today;
+    final late = dose != null &&
+        isToday &&
+        dose.minutes < now.hour * 60 + now.minute;
+    // A dose that is hours away must not look like the thing to do now.
+    final soon = late ||
+        dose != null && dose.minutes - now.hour * 60 - now.minute <= 60;
+    return Panel(
+      onTap: onTap,
+      child: Column(children: [
+        Row(children: [
+          _Ring(done, total),
+          const SizedBox(width: 16),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(
+                  [
+                    late
+                        ? l.lateDose
+                        : dose != null
+                            ? l.nextDose
+                            : l.today,
+                    if (total > 0)
+                      done == total ? l.allTaken : l.taken(done, total),
+                  ].join(' · '),
+                  style: t.textTheme.labelLarge
+                      ?.copyWith(color: late ? t.colorScheme.error : null)),
+              Text(dose?.med.name ?? l.noNextDose,
+                  style: t.textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+              if (dose != null)
+                Text([
+                  if (!isToday)
+                    day == addDays(today, 1)
+                        ? l.tomorrow
+                        : shortDate(context, day),
+                  timeText(context, dose.minutes),
+                  if (dose.med.dose.isNotEmpty) dose.med.dose,
+                ].join(' · ')),
+            ]),
+          ),
+          const Icon(Icons.chevron_right),
+        ]),
+        if (dose != null && isToday)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: (soon ? FilledButton.icon : FilledButton.tonalIcon)(
+                  onPressed: () => s.toggleTaken(day, dose),
+                  icon: const Icon(Icons.check),
+                  label: Text(l.markTaken)),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// An as-needed medicine with the times it was taken on a day.
+class _AsNeeded extends StatelessWidget {
+  const _AsNeeded({required this.med, required this.day, required this.isToday});
+  final Medication med;
+  final DateTime day;
+  final bool isToday;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l, s = context.store;
+    final times = s.person.takenAsNeeded(day, med);
+    return Column(children: [
+      ListTile(
+        leading: MedIcon(med),
+        title: Text(med.name,
+            style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: med.dose.isEmpty ? null : Text(med.dose),
+        trailing: !isToday
+            ? null
+            : FilledButton.tonal(
+                style: FilledButton.styleFrom(minimumSize: const Size(64, 44)),
+                onPressed: () {
+                  final now = DateTime.now();
+                  s.update((p) => p.setTaken(
+                      dayOf(now),
+                      Person.doseKey(med, now.hour * 60 + now.minute),
+                      now.millisecondsSinceEpoch));
+                },
+                child: Text(l.markTaken)),
+      ),
+      if (times.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(72, 0, 16, 12),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(spacing: 8, children: [
+              for (final m in times)
+                InputChip(
+                    label: Text(timeText(context, m)),
+                    deleteButtonTooltipMessage: l.delete,
+                    onDeleted: () => s.update((p) =>
+                        p.setTaken(day, Person.doseKey(med, m), null))),
+            ]),
+          ),
+        ),
+    ]);
   }
 }
 
@@ -170,7 +308,7 @@ class _DayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l, t = Theme.of(context), c = t.colorScheme;
-    final (done, total) = context.store.progress(day);
+    final (done, total) = context.store.person.progress(day);
     return Semantics(
       button: true,
       selected: selected,
@@ -214,6 +352,11 @@ class _DayButton extends StatelessWidget {
   }
 }
 
+String _takenText(BuildContext context, int at) {
+  final d = DateTime.fromMillisecondsSinceEpoch(at);
+  return context.l.takenAt(timeText(context, d.hour * 60 + d.minute));
+}
+
 class _DoseCard extends StatelessWidget {
   const _DoseCard({required this.day, required this.dose});
   final DateTime day;
@@ -222,7 +365,7 @@ class _DoseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.store, t = Theme.of(context), m = dose.med;
-    final taken = s.isTaken(day, dose);
+    final takenAt = s.person.takenAt(day, dose), taken = takenAt != null;
     final now = DateTime.now();
     final late = !taken &&
         DateTime(day.year, day.month, day.day, 0, dose.minutes).isBefore(now);
@@ -232,19 +375,26 @@ class _DoseCard extends StatelessWidget {
         checkboxScaleFactor: 1.4,
         value: taken,
         onChanged: (_) => s.toggleTaken(day, dose),
-        secondary: MedIcon(m),
+        secondary: Opacity(opacity: taken ? .5 : 1, child: MedIcon(m)),
         title: Text(m.name,
             style: TextStyle(
                 fontWeight: FontWeight.w700,
-                decoration: taken ? TextDecoration.lineThrough : null)),
+                color: taken ? t.colorScheme.onSurfaceVariant : null)),
         subtitle: Row(children: [
-          Icon(late ? Icons.notification_important_outlined : Icons.schedule,
-              size: 16, color: late ? t.colorScheme.error : null),
+          Icon(
+              taken
+                  ? Icons.check_circle_outline
+                  : late
+                      ? Icons.notification_important_outlined
+                      : Icons.schedule,
+              size: 16,
+              color: late ? t.colorScheme.error : null),
           const SizedBox(width: 4),
           Expanded(
               child: Text([
             timeText(context, dose.minutes),
-            if (m.dose.isNotEmpty) m.dose
+            if (m.dose.isNotEmpty) m.dose,
+            if (takenAt != null && takenAt > 0) _takenText(context, takenAt),
           ].join(' · '))),
         ]),
       ),

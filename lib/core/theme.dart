@@ -4,7 +4,10 @@ import 'bmi.dart';
 
 ThemeData buildTheme(Brightness b) {
   final scheme =
-      ColorScheme.fromSeed(seedColor: const Color(0xFF0B8F87), brightness: b);
+      ColorScheme.fromSeed(
+      seedColor: const Color(0xFF1C4F91),
+      brightness: b,
+      primary: b == Brightness.light ? const Color(0xFF1C4F91) : null);
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
   return ThemeData(
     colorScheme: scheme,

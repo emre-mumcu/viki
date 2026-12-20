@@ -6,7 +6,9 @@ import '../core/store.dart';
 import '../widgets/bmi_visuals.dart';
 import '../widgets/common.dart';
 import 'body_form.dart';
+import 'measures_page.dart';
 import 'meds_page.dart';
+import 'people_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.openTab});
@@ -14,10 +16,10 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l, s = context.store, t = Theme.of(context);
-    final p = s.profile!, r = s.bmi;
+    final l = context.l, t = Theme.of(context);
+    final p = context.store.person, profile = p.profile, r = p.bmi;
     return Scaffold(
-      appBar: AppBar(title: const Text('Viki'), actions: [
+      appBar: AppBar(title: const PersonTitle('Viki'), actions: [
         IconButton(
             tooltip: l.calculator,
             icon: const Icon(Icons.calculate_outlined),
@@ -27,84 +29,122 @@ class HomePage extends StatelessWidget {
                     builder: (_) =>
                         const BodyFormPage(BodyFormMode.calculator)))),
       ]),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        children: [
-          if (r == null)
-            Panel(
-                onTap: () => openTab(1),
-                child: Row(children: [
-                  const Icon(Icons.add),
-                  const SizedBox(width: 12),
-                  Text(l.addWeight, style: t.textTheme.titleMedium),
-                ]))
-          else ...[
-            Panel(
-              child: Column(children: [
-                BmiGauge(r),
-                const SizedBox(height: 14),
-                Row(children: [
-                  BodyFigure(
-                      sex: p.sex,
-                      result: r,
-                      goalBmi: p.goalKg == null
-                          ? null
-                          : p.goalKg! / (p.heightCm * p.heightCm / 10000)),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 12,
-                        children: [
-                          ZoneChip(r),
-                          _Fact(Icons.monitor_weight_outlined, l.weight,
-                              l.kg(s.currentKg!)),
-                          _Fact(Icons.height, l.height,
-                              '${l.num(p.heightCm, 0)} cm'),
-                          _Fact(Icons.cake_outlined, l.age, '${r.ageYears}'),
-                        ]),
-                  ),
-                ]),
-              ]),
+      body: PageList(children: [
+        if (p.meds.isEmpty)
+          Card(
+            child: ListTile(
+                leading: Icon(Icons.medication_outlined,
+                    color: t.colorScheme.primary),
+                title: Text(l.addMed),
+                subtitle: Text(l.noMedsSub),
+                onTap: () => openMed(context)),
+          )
+        else
+          NextDoseCard(onTap: () => openTab(2)),
+        for (final m in p.meds)
+          if ((m.daysLeft ?? lowStockDays + 1) <= lowStockDays)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Card(
+                child: ListTile(
+                    leading: Icon(Icons.inventory_2_outlined,
+                        color: t.colorScheme.error),
+                    title: Text(m.name),
+                    subtitle: Text(l.daysLeft(m.daysLeft!)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => openMed(context, m)),
+              ),
             ),
-            if (s.meds.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        if (profile == null)
+          const ProfilePrompt()
+        else if (r == null)
+          Panel(
+              onTap: () => addWeight(context),
+              child: Row(children: [
+                const Icon(Icons.add),
+                const SizedBox(width: 12),
+                Text(l.addWeight, style: t.textTheme.titleMedium),
+              ]))
+        else ...[
+          Panel(
+            onTap: () => _explain(context, r),
+            child: Column(children: [
+              Row(children: [
+                Expanded(child: BmiGauge(r)),
+                const SizedBox(width: 12),
+                BodyFigure(
+                    sex: profile.sex,
+                    result: r,
+                    height: 136,
+                    goalBmi: profile.goalKg == null
+                        ? null
+                        : profile.goalKg! /
+                            (profile.heightCm * profile.heightCm / 10000)),
+              ]),
               const SizedBox(height: 12),
-              TodayCard(day: dayOf(DateTime.now()), onTap: () => openTab(2)),
-            ],
-            const SizedBox(height: 12),
-            TileGrid(_tiles(context, r, p.heightCm, s.currentKg!)),
-            const SizedBox(height: 16),
-            Text(
-                r.isChild
-                    ? l.childNote
-                    : r.isSenior
-                        ? '${l.adultNote}\n${l.seniorNote}'
-                        : l.adultNote,
-                textAlign: TextAlign.center,
-                style: t.textTheme.bodySmall),
-          ],
+              Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  children: [
+                    ZoneChip(r),
+                    TextButton.icon(
+                        onPressed: () => _explain(context, r),
+                        icon: const Icon(Icons.help_outline, size: 20),
+                        label: Text(l.whatNow)),
+                  ]),
+              Text(
+                  [
+                    l.mass(p.currentKg!),
+                    l.bodyHeight(profile.heightCm),
+                    l.years(r.ageYears)
+                  ].join('  ·  '),
+                  style: t.textTheme.bodyLarge),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          TileGrid(_tiles(context, p, r)),
+          const SizedBox(height: 16),
+          Text(
+              r.isChild
+                  ? l.childNote
+                  : r.isSenior
+                      ? '${l.adultNote}\n${l.seniorNote}'
+                      : l.adultNote,
+              textAlign: TextAlign.center,
+              style: t.textTheme.bodySmall),
         ],
-      ),
+      ]),
     );
   }
 
-  List<Widget> _tiles(BuildContext context, BmiResult r, double cm, double kg) {
-    final l = context.l;
+  List<Widget> _tiles(BuildContext context, Person p, BmiResult r) {
+    final l = context.l, cm = p.profile!.heightCm, kg = p.currentKg!;
     final lo = r.healthyKgMin(cm), hi = r.healthyKgMax(cm);
-    final healthy = r.zone == BmiZone.normal;
+    final waist = p.latest(VitalKind.waist);
+    final ratio = waist == null ? null : waist.a / cm;
+    final risk = ratio == null ? '' : l.waistRisk(ratio);
     return [
       StatTile(
           icon: Icons.favorite_outline,
           label: l.healthyRange,
-          value: '${l.num(lo)} - ${l.kg(hi)}'),
+          value: '${l.num(l.toMass(lo))} - ${l.mass(hi)}'),
       StatTile(
-          icon: Icons.straighten,
+          icon: Icons.compare_arrows,
           label: l.toHealthy,
-          value: healthy
+          value: r.zone == BmiZone.normal
               ? l.inRange
               : kg < lo
-                  ? '+${l.kg(lo - kg)}'
-                  : '−${l.kg(kg - hi)}'),
+                  ? '+${l.mass(lo - kg)}'
+                  : '−${l.mass(kg - hi)}'),
+      StatTile(
+          icon: Icons.straighten,
+          label: ratio == null ? l.addWaist : l.waistRatio,
+          value: ratio == null
+              ? '+ ${l.vital(VitalKind.waist)}'
+              : '${l.num(ratio, 2)}${risk.isEmpty ? '' : ' · $risk'}',
+          onTap: () => addVital(context, VitalKind.waist)),
       if (r.percentile != null)
         StatTile(
             icon: Icons.child_care,
@@ -124,20 +164,21 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class _Fact extends StatelessWidget {
-  const _Fact(this.icon, this.label, this.value);
-  final IconData icon;
-  final String label, value;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Row(children: [
-      Icon(icon, size: 20, color: t.colorScheme.onSurfaceVariant),
-      const SizedBox(width: 10),
-      Expanded(child: Text(label)),
-      Text(value,
-          style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-    ]);
-  }
+void _explain(BuildContext context, BmiResult r) {
+  final l = context.l, t = Theme.of(context);
+  showSheet(
+      context,
+      SheetBody([
+        Text('${l.bmi} ${l.num(r.bmi)}',
+            style: t.textTheme.headlineMedium
+                ?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        ZoneChip(r),
+        const SizedBox(height: 16),
+        Text(l.explain(r.zone, child: r.isChild), style: t.textTheme.bodyLarge),
+        const SizedBox(height: 12),
+        Text(l.bmiLimits, style: t.textTheme.bodyLarge),
+        const SizedBox(height: 16),
+        Text(l.disclaimer, style: t.textTheme.bodySmall),
+      ]));
 }

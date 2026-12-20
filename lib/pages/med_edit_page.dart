@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/models.dart';
@@ -22,58 +23,147 @@ class _MedEditPageState extends State<MedEditPage> {
   late final _dose = TextEditingController(text: widget.med?.dose);
   late MedForm _form = widget.med?.form ?? MedForm.pill;
   late int _color = widget.med?.color ?? 0;
-  late final List<int> _times = [...widget.med?.times ?? const [9 * 60]];
+  late final MedPlan? _old = widget.med?.plan;
+  late PlanKind _kind = _old?.kind ?? PlanKind.weekly;
+  late final List<int> _times = [
+    ...switch (_old?.times) { null || [] => const [9 * 60], final t => t }
+  ];
   late final Set<int> _days = {
-    ...widget.med?.weekdays ?? const {1, 2, 3, 4, 5, 6, 7}
+    ..._old?.weekdays ?? const {1, 2, 3, 4, 5, 6, 7}
   };
-  bool _nameMissing = false;
+  late int _every = _old?.every ?? 2;
+  late DateTime _start = widget.med?.plans.first.from ?? dayOf(DateTime.now());
+  late DateTime? _until = widget.med?.until;
+  late final _stock = TextEditingController(text: _number(widget.med?.stock));
+  late final _perDose =
+      TextEditingController(text: _number(widget.med?.perDose ?? 1));
+  bool _nameMissing = false, _stockWrong = false, _perDoseWrong = false;
+
+  /// A treatment that has begun keeps its start day.
+  bool get _started =>
+      widget.med != null &&
+      !widget.med!.plans.first.from.isAfter(dayOf(DateTime.now()));
+
+  static String _number(double? v) => v == null
+      ? ''
+      : v.toStringAsFixed(v == v.roundToDouble() ? 0 : 2);
 
   @override
   void dispose() {
     _name.dispose();
     _dose.dispose();
+    _stock.dispose();
+    _perDose.dispose();
     super.dispose();
   }
 
-  Future<void> _addTime() async {
+  /// Adds a time, or changes [old].
+  Future<void> _pickTime([int? old]) async {
+    final at = old ?? 20 * 60;
     final t = await showTimePicker(
-        context: context, initialTime: const TimeOfDay(hour: 20, minute: 0));
+        context: context,
+        initialTime: TimeOfDay(hour: at ~/ 60, minute: at % 60));
     if (t == null || !mounted) return;
     final m = t.hour * 60 + t.minute;
     if (!_times.contains(m)) {
       setState(() => _times
+        ..remove(old)
         ..add(m)
         ..sort());
     }
   }
 
+  Future<void> _pickDate({required bool end}) async {
+    final today = dayOf(DateTime.now());
+    final first = end && _start.isAfter(today) ? _start : today;
+    final at = end ? _until ?? addDays(first, 6) : _start;
+    final d = await showDatePicker(
+        context: context,
+        initialDate: at.isBefore(first) ? first : at,
+        firstDate: first,
+        lastDate: addDays(today, 3650));
+    if (d == null || !mounted) return;
+    setState(() {
+      if (end) {
+        _until = d;
+      } else {
+        _start = d;
+        if (_until?.isBefore(d) ?? false) _until = null;
+      }
+    });
+  }
+
+  /// The plan history with the changes applied from today on.
+  List<MedPlan> _plans(DateTime today) {
+    final times = _kind == PlanKind.asNeeded ? const <int>[] : _times;
+    MedPlan plan(DateTime from, {DateTime? anchor, bool paused = false}) =>
+        MedPlan(
+            kind: _kind,
+            from: from,
+            times: times,
+            weekdays: _days,
+            every: _every,
+            anchor: anchor,
+            paused: paused);
+    final old = _old;
+    if (!_started || old == null) return [plan(_start)];
+    final same = old.kind == _kind &&
+        old.every == _every &&
+        listEquals(old.times, times) &&
+        setEquals(old.weekdays, _days);
+    if (same) return widget.med!.plans;
+    return widget.med!
+        .withPlan(plan(today,
+            anchor: old.kind == _kind ? old.anchor : today, paused: old.paused))
+        .plans;
+  }
+
   Future<void> _save() async {
     final name = _name.text.trim();
-    if (name.isEmpty) return setState(() => _nameMissing = true);
+    final stock = parseNumber(_stock.text), perDose = parseNumber(_perDose.text);
+    final tracked = _stock.text.trim().isNotEmpty;
+    setState(() {
+      _nameMissing = name.isEmpty;
+      _stockWrong = tracked && !(stock != null && stock >= 0 && stock < 1e5);
+      _perDoseWrong =
+          tracked && !(perDose != null && perDose > 0 && perDose < 1e4);
+    });
+    if (_nameMissing || _stockWrong || _perDoseWrong) return;
     final store = context.store, l = context.l;
     final messenger = ScaffoldMessenger.of(context);
-    store.saveMed(Medication(
-      id: widget.med?.id ??
-          DateTime.now().microsecondsSinceEpoch.toRadixString(36),
+    final today = dayOf(DateTime.now());
+    final med = Medication(
+      id: widget.med?.id ?? newId(),
       name: name,
       dose: _dose.text.trim(),
       form: _form,
       color: _color,
-      times: _times,
-      weekdays: _days,
-      since: widget.med?.since ?? dayOf(DateTime.now()),
-    ));
+      plans: _plans(today),
+      until: _until,
+      stock: tracked ? stock : null,
+      perDose: tracked ? perDose! : widget.med?.perDose ?? 1,
+    );
+    store.update((p) => p.saveMed(med, today));
     Navigator.pop(context);
-    if (store.reminders && !await Native.requestNotifications()) {
+    if (store.reminders &&
+        med.plan.hasTimes &&
+        !await Native.requestNotifications()) {
       messenger.showSnackBar(SnackBar(content: Text(l.remindersDenied)));
     }
+  }
+
+  void _togglePause() {
+    final m = widget.med!, today = dayOf(DateTime.now());
+    context.store
+        .update((p) => p.saveMed(m.pause(!m.plan.paused, today), today));
+    Navigator.pop(context);
   }
 
   Future<void> _delete() async {
     final store = context.store, l = context.l, m = widget.med!;
     if (await confirm(context, l.deleteMed(m.name), l.deleteMedSub) &&
         mounted) {
-      store.removeMed(m);
+      store.update((p) => p.removeMed(m));
       Navigator.pop(context);
     }
   }
@@ -81,7 +171,10 @@ class _MedEditPageState extends State<MedEditPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l, t = Theme.of(context);
-    Widget section(String title, List<Widget> children) => Padding(
+    final med = widget.med;
+    final ended = med?.until?.isBefore(dayOf(DateTime.now())) ?? false;
+    Widget section(String title, List<Widget> children, {Widget? below}) =>
+        Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Panel(
             child:
@@ -89,6 +182,7 @@ class _MedEditPageState extends State<MedEditPage> {
               Text(title, style: t.textTheme.titleMedium),
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 4, children: children),
+              ?below,
             ]),
           ),
         );
@@ -102,10 +196,9 @@ class _MedEditPageState extends State<MedEditPage> {
                   onPressed: _delete,
                   icon: const Icon(Icons.delete_outline)),
           ]),
-      bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.all(16),
-          child: FilledButton(onPressed: _save, child: Text(l.save))),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      bottomNavigationBar: BottomBar(
+          children: [FilledButton(onPressed: _save, child: Text(l.save))]),
+      body: PageList(top: 16, children: [
         Center(
           child: CircleAvatar(
               radius: 44,
@@ -149,34 +242,125 @@ class _MedEditPageState extends State<MedEditPage> {
                 onPressed: () => setState(() => _color = i),
                 icon: Icon(_color == i ? Icons.check : null)),
         ]),
-        section(l.times, [
-          for (final m in _times)
-            InputChip(
-                label: Text(timeText(context, m)),
-                deleteButtonTooltipMessage: l.delete,
-                // At least one time must remain.
-                onDeleted: _times.length == 1
-                    ? null
-                    : () => setState(() => _times.remove(m))),
-          ActionChip(
-              avatar: const Icon(Icons.add),
-              label: Text(l.addTime),
-              onPressed: _addTime),
-        ]),
-        section(l.days, [
-          for (var d = 1; d <= 7; d++)
-            FilterChip(
+        section(l.schedule, [
+          for (final k in PlanKind.values)
+            ChoiceChip(
                 showCheckmark: false,
-                label: Text(l.weekday(d)),
-                selected: _days.contains(d),
-                onSelected: (on) => setState(() {
-                      if (on) {
-                        _days.add(d);
-                      } else if (_days.length > 1) {
-                        _days.remove(d);
-                      }
-                    })),
+                label: Text(l.plan(k)),
+                selected: _kind == k,
+                onSelected: (_) => setState(() => _kind = k)),
+        ],
+            below: _kind != PlanKind.interval
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Row(children: [
+                      Expanded(
+                          child: Text(l.everyDays(_every),
+                              style: t.textTheme.titleMedium)),
+                      IconButton.filledTonal(
+                          tooltip: l.decrease,
+                          onPressed: _every > 2
+                              ? () => setState(() => _every--)
+                              : null,
+                          icon: const Icon(Icons.remove)),
+                      const SizedBox(width: 8),
+                      IconButton.filledTonal(
+                          tooltip: l.increase,
+                          onPressed: _every < 90
+                              ? () => setState(() => _every++)
+                              : null,
+                          icon: const Icon(Icons.add)),
+                    ]),
+                  )),
+        if (_kind == PlanKind.weekly)
+          section(l.days, [
+            for (var d = 1; d <= 7; d++)
+              FilterChip(
+                  showCheckmark: false,
+                  label: Text(l.weekday(d)),
+                  selected: _days.contains(d),
+                  onSelected: (on) => setState(() {
+                        if (on) {
+                          _days.add(d);
+                        } else if (_days.length > 1) {
+                          _days.remove(d);
+                        }
+                      })),
+          ]),
+        if (_kind != PlanKind.asNeeded)
+          section(l.times, [
+            for (final m in _times)
+              InputChip(
+                  label: Text(timeText(context, m)),
+                  onPressed: () => _pickTime(m),
+                  deleteButtonTooltipMessage: l.delete,
+                  // At least one time must remain.
+                  onDeleted: _times.length == 1
+                      ? null
+                      : () => setState(() => _times.remove(m))),
+            ActionChip(
+                avatar: const Icon(Icons.add),
+                label: Text(l.addTime),
+                onPressed: _pickTime),
+          ]),
+        section(l.period, [
+          if (!_started)
+            ActionChip(
+                avatar: const Icon(Icons.event),
+                label: Text('${l.startDate}: ${shortDate(context, _start)}'),
+                onPressed: () => _pickDate(end: false)),
+          InputChip(
+              avatar: const Icon(Icons.event_available),
+              label: Text(_until == null
+                  ? l.noEnd
+                  : '${l.endDate}: ${shortDate(context, _until!)}'),
+              deleteButtonTooltipMessage: l.noEnd,
+              onDeleted:
+                  _until == null ? null : () => setState(() => _until = null),
+              onPressed: () => _pickDate(end: true)),
         ]),
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Panel(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.stock, style: t.textTheme.titleMedium),
+                  Text(l.stockSub, style: t.textTheme.bodySmall),
+                  const SizedBox(height: 12),
+                  Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 12,
+                      children: [
+                        for (final (field, label, wrong) in [
+                          (_stock, l.stockLeft, _stockWrong),
+                          (_perDose, l.perDose, _perDoseWrong),
+                        ])
+                          Expanded(
+                            child: TextField(
+                                controller: field,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                        decimal: true),
+                                decoration: InputDecoration(
+                                    fillColor: t.colorScheme.surfaceContainerLow,
+                                    labelText: label,
+                                    errorMaxLines: 2,
+                                    errorText: wrong ? l.badNumber : null)),
+                          ),
+                      ]),
+                ]),
+          ),
+        ),
+        if (med != null && !ended) ...[
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(64, 52)),
+              onPressed: _togglePause,
+              icon: Icon(med.plan.paused ? Icons.play_arrow : Icons.pause),
+              label: Text(med.plan.paused ? l.resume : l.pause)),
+        ],
       ]),
     );
   }

@@ -2,86 +2,175 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/bmi.dart';
 import '../core/models.dart';
+import '../core/native.dart';
 import '../core/store.dart';
 import '../widgets/bmi_visuals.dart';
 import '../widgets/common.dart';
+import 'backup.dart';
 
-enum BodyFormMode { onboarding, edit, calculator }
+enum BodyFormMode { onboarding, add, edit, calculator }
 
 /// Sex, age, height and weight with a live preview. Serves the first start,
-/// the profile and the free calculator.
+/// new and existing people and the free calculator.
 class BodyFormPage extends StatefulWidget {
-  const BodyFormPage(this.mode, {super.key});
+  const BodyFormPage(this.mode, {super.key, this.person});
   final BodyFormMode mode;
+
+  /// The person to edit; the one on screen by default.
+  final Person? person;
 
   @override
   State<BodyFormPage> createState() => _BodyFormPageState();
 }
 
 class _BodyFormPageState extends State<BodyFormPage> {
-  var _sex = Sex.female;
-  DateTime _birth = DateTime(DateTime.now().year - 35, 1, 1);
-  double _height = 168, _weight = 70;
-  bool _ready = false;
+  final _name = TextEditingController();
+
+  // Nothing is chosen in advance, so that made-up values are never saved.
+  Sex? _sex;
+  DateTime? _birth;
+  double? _height, _weight;
+  bool _ready = false, _askWeight = true;
 
   bool get _editing => widget.mode == BodyFormMode.edit;
   bool get _calculator => widget.mode == BodyFormMode.calculator;
+  bool get _onboarding => widget.mode == BodyFormMode.onboarding;
+
+  bool get _complete =>
+      _sex != null &&
+      _birth != null &&
+      _height != null &&
+      (!_askWeight || _weight != null);
+  bool get _untouched =>
+      _sex == null && _birth == null && _height == null && _weight == null;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_ready) return;
     _ready = true;
-    final s = context.store, p = s.profile;
-    if (p == null) return;
-    _sex = p.sex;
-    _birth = p.birth;
-    _height = p.heightCm;
-    _weight = s.currentKg ?? _weight;
+    final s = context.store;
+    final person = s.people.isEmpty ? null : widget.person ?? s.person;
+    final p = person?.profile;
+    if (_calculator) {
+      final now = DateTime.now();
+      _sex = p?.sex ?? Sex.female;
+      _birth = p?.birth ?? DateTime(now.year - 35, now.month, now.day);
+      _height = p?.heightCm ?? 168;
+      _weight = person?.currentKg ?? 70;
+    } else if (_editing) {
+      _name.text = person!.name;
+      _sex = p?.sex;
+      _birth = p?.birth;
+      _height = p?.heightCm;
+      _weight = person.currentKg;
+      _askWeight = person.weights.isEmpty;
+    }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
   }
 
   Future<void> _pickBirth() async {
     final now = DateTime.now();
     final d = await showDatePicker(
         context: context,
-        initialDate: _birth,
+        initialDate: _birth ?? DateTime(now.year - 35, now.month, now.day),
         firstDate: DateTime(now.year - 110),
         lastDate: DateTime(now.year - minAgeYears, now.month, now.day),
         initialDatePickerMode: DatePickerMode.year);
     if (d != null && mounted) setState(() => _birth = d);
   }
 
-  void _save() {
+  void _save({bool withProfile = true}) {
     final s = context.store;
-    s.saveProfile(
-        Profile(
-            sex: _sex,
-            birth: _birth,
-            heightCm: _height,
-            goalKg: s.profile?.goalKg),
-        kg: _editing ? null : _weight);
-    if (_editing) Navigator.pop(context);
+    void apply(Person p) {
+      p.name = _name.text.trim();
+      if (!withProfile || !_complete) return;
+      final old = p.profile;
+      p.profile = Profile(
+          sex: _sex!,
+          birth: _birth!,
+          heightCm: _height!,
+          goalKg: old?.goalKg,
+          goalStartKg: old?.goalStartKg);
+      if (_askWeight) p.putWeight(DateTime.now(), _weight!);
+    }
+
+    if (_editing) {
+      s.update(apply, widget.person);
+    } else {
+      final p = Person(id: newId());
+      apply(p);
+      s.addPerson(p);
+    }
+    if (!_onboarding) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l, t = Theme.of(context), now = DateTime.now();
-    final r = BmiResult.compute(
-        sex: _sex, birth: _birth, heightCm: _height, weightKg: _weight);
-    final onboarding = widget.mode == BodyFormMode.onboarding;
+    final l = context.l, t = Theme.of(context);
+    final now = DateTime.now();
+    final named = _onboarding || _editing || _name.text.trim().isNotEmpty;
+    final r = _complete && _weight != null
+        ? BmiResult.compute(
+            sex: _sex!, birth: _birth!, heightCm: _height!, weightKg: _weight!)
+        : null;
+    final years = _birth == null ? null : ageInMonths(_birth!, now) ~/ 12;
+    final preview = r == null
+        ? const <Widget>[]
+        : [
+            Panel(
+              child: Row(children: [
+                BodyFigure(sex: _sex!, result: r, height: 170),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(children: [
+                    Text(l.bmi, style: t.textTheme.labelLarge),
+                    Text(l.num(r.bmi),
+                        style: t.textTheme.displayMedium
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 8),
+                    ZoneChip(r),
+                    const SizedBox(height: 12),
+                    Text(
+                        '${l.healthyRange}\n${l.mass(r.healthyKgMin(_height!))} - ${l.mass(r.healthyKgMax(_height!))}',
+                        textAlign: TextAlign.center,
+                        style: t.textTheme.bodyMedium),
+                  ]),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 12),
+          ];
     return Scaffold(
-      appBar: onboarding
+      appBar: _onboarding
           ? null
-          : AppBar(title: Text(_calculator ? l.calculator : l.profile)),
+          : AppBar(
+              title: Text(_calculator
+                  ? l.calculator
+                  : _editing
+                      ? l.profile
+                      : l.addPerson)),
       bottomNavigationBar: _calculator
           ? null
-          : SafeArea(
-              minimum: const EdgeInsets.all(16),
-              child: FilledButton(
-                  onPressed: _save, child: Text(onboarding ? l.start : l.save))),
+          : BottomBar(children: [
+              FilledButton(
+                  onPressed: named && (_complete || (_editing && _untouched))
+                      ? _save
+                      : null,
+                  child: Text(_onboarding ? l.start : l.save)),
+              if (!_editing)
+                TextButton(
+                    onPressed: named ? () => _save(withProfile: false) : null,
+                    child: Text(l.skipProfile)),
+            ]),
       body: SafeArea(
-        child: ListView(padding: const EdgeInsets.all(16), children: [
-          if (onboarding) ...[
+        child: PageList(top: 16, children: [
+          if (_onboarding) ...[
             const SizedBox(height: 8),
             Text(l.welcome,
                 style: t.textTheme.headlineMedium
@@ -89,29 +178,30 @@ class _BodyFormPageState extends State<BodyFormPage> {
             const SizedBox(height: 4),
             Text(l.welcomeSub, style: t.textTheme.bodyLarge),
             const SizedBox(height: 16),
-          ],
-          Panel(
-            child: Row(children: [
-              BodyFigure(sex: _sex, result: r, height: 170),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(children: [
-                  Text(l.bmi, style: t.textTheme.labelLarge),
-                  Text(l.num(r.bmi),
-                      style: t.textTheme.displayMedium
-                          ?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 8),
-                  ZoneChip(r),
-                  const SizedBox(height: 12),
-                  Text(
-                      '${l.healthyRange}\n${l.num(r.healthyKgMin(_height))} - ${l.kg(r.healthyKgMax(_height))}',
-                      textAlign: TextAlign.center,
-                      style: t.textTheme.bodyMedium),
-                ]),
+            if (context.store.loadFailed) ...[
+              Panel(child: Text(l.loadError)),
+              const SizedBox(height: 12),
+            ],
+            if (Native.hasFiles) ...[
+              Card(
+                child: ListTile(
+                    leading: const Icon(Icons.settings_backup_restore),
+                    title: Text(l.restore),
+                    onTap: () => restoreBackup(context)),
               ),
-            ]),
-          ),
-          const SizedBox(height: 12),
+              const SizedBox(height: 12),
+            ],
+          ] else if (!_calculator) ...[
+            TextField(
+                controller: _name,
+                maxLength: 30,
+                textCapitalization: TextCapitalization.words,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                    counterText: '', labelText: l.personName)),
+            const SizedBox(height: 12),
+          ],
+          if (_calculator) ...preview,
           Row(spacing: 12, children: [
             for (final s in const [Sex.female, Sex.male])
               Expanded(
@@ -127,10 +217,10 @@ class _BodyFormPageState extends State<BodyFormPage> {
             Panel(
               child: ValueSlider(
                   label: l.age,
-                  value: r.ageYears.toDouble(),
+                  value: years!.toDouble(),
                   min: minAgeYears.toDouble(),
                   max: 110,
-                  unit: '',
+                  start: 35,
                   onChanged: (v) => setState(() => _birth =
                       DateTime(now.year - v.toInt(), now.month, now.day))),
             )
@@ -141,38 +231,30 @@ class _BodyFormPageState extends State<BodyFormPage> {
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                 leading: const Icon(Icons.cake_outlined),
                 title: Text(l.birthDate),
-                subtitle: Text(shortDate(context, _birth)),
-                trailing:
-                    Text(l.years(r.ageYears), style: t.textTheme.titleMedium),
+                subtitle: Text(
+                    _birth == null ? l.notSet : shortDate(context, _birth!)),
+                trailing: years == null
+                    ? const Icon(Icons.chevron_right)
+                    : Text(l.years(years), style: t.textTheme.titleMedium),
                 onTap: _pickBirth,
               ),
             ),
           const SizedBox(height: 12),
           Panel(
-            child: ValueSlider(
-                label: l.height,
-                value: _height,
-                min: 90,
-                max: 220,
-                unit: 'cm',
-                onChanged: (v) => setState(() => _height = v)),
-          ),
-          if (!_editing) ...[
+              child: HeightSlider(
+                  cm: _height, onChanged: (v) => setState(() => _height = v))),
+          if (_askWeight) ...[
             const SizedBox(height: 12),
             Panel(
-              child: ValueSlider(
-                  label: l.weight,
-                  value: _weight,
-                  min: 10,
-                  max: 250,
-                  step: .1,
-                  digits: 1,
-                  unit: 'kg',
-                  onChanged: (v) => setState(() => _weight = v)),
-            ),
+                child: MassSlider(
+                    label: l.weight,
+                    kg: _weight,
+                    onChanged: (v) => setState(() => _weight = v))),
           ],
-          const SizedBox(height: 16),
-          Text(onboarding ? '${l.disclaimer}\n${l.privacy}' : l.disclaimer,
+          const SizedBox(height: 12),
+          // Below the form, so that it does not push the sliders away.
+          if (!_calculator) ...preview,
+          Text(_onboarding ? '${l.disclaimer}\n${l.privacy}' : l.disclaimer,
               textAlign: TextAlign.center, style: t.textTheme.bodySmall),
         ]),
       ),

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/store.dart';
 import '../widgets/common.dart';
 
-const appVersion = '1.0.0';
+const appVersion = '1.1.0';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -19,8 +19,7 @@ class AboutPage extends StatelessWidget {
         onTap: () => openLink(context, address));
     return Scaffold(
       appBar: AppBar(title: Text(l.about)),
-      body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      body: PageList(
           children: [
             Panel(
               child: Column(children: [
@@ -78,6 +77,8 @@ class AboutPage extends StatelessWidget {
                     const Text('WHO Growth Reference 2007 (5-19)'),
                     const Text('Deurenberg et al. 1991 (body fat)'),
                     const Text('Mifflin-St Jeor 1990 (resting energy)'),
+                    const Text('NICE NG246 (waist-to-height ratio)'),
+                    const Text('ESH 2023 (home blood pressure)'),
                   ]),
             ),
             const SizedBox(height: 16),

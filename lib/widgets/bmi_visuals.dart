@@ -32,7 +32,7 @@ class BmiGauge extends StatelessWidget {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text(l.bmi, style: t.textTheme.labelLarge),
                 Text(l.num(v),
-                    style: t.textTheme.displayMedium
+                    style: t.textTheme.displaySmall
                         ?.copyWith(fontWeight: FontWeight.w700, height: 1.1)),
               ]),
             ),
@@ -53,9 +53,11 @@ class _GaugePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const stroke = 20.0, gap = .012;
+    const gap = .012;
+    // Thinner on the small gauge of the overview.
+    final stroke = (size.width / 17).clamp(12.0, 20.0);
     final c = Offset(size.width / 2, size.height * .92);
-    final radius = math.min(size.width / 2 - 34, size.height * .92 - 30);
+    final radius = math.min(size.width / 2 - 30, size.height * .92 - 28);
     final rect = Rect.fromCircle(center: c, radius: radius);
     double angle(double v) =>
         math.pi *
@@ -83,8 +85,8 @@ class _GaugePainter extends CustomPainter {
       tp.paint(canvas, p - Offset(tp.width / 2, tp.height / 2));
     }
     final knob = c + Offset.fromDirection(angle(value), radius);
-    canvas.drawCircle(knob, 16, Paint()..color = scheme.surface);
-    canvas.drawCircle(knob, 11, Paint()..color = scheme.onSurface);
+    canvas.drawCircle(knob, stroke * .8, Paint()..color = scheme.surface);
+    canvas.drawCircle(knob, stroke * .55, Paint()..color = scheme.onSurface);
   }
 
   @override

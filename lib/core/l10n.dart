@@ -7,12 +7,20 @@ import 'models.dart';
 /// App texts in Turkish, English and German, side by side so that a text can
 /// never be missing in one language.
 class L10n {
-  const L10n(this.lang);
+  const L10n(this.lang, {this.imperial = false, this.mmol = false});
   final String lang;
+
+  /// Pounds and inches instead of kilograms and centimetres.
+  final bool imperial;
+
+  /// Blood glucose in mmol/L instead of mg/dL.
+  final bool mmol;
 
   static const languages = {'tr': 'Türkçe', 'en': 'English', 'de': 'Deutsch'};
   static const supported = [Locale('en'), Locale('tr'), Locale('de')];
-  static const LocalizationsDelegate<L10n> delegate = _Delegate();
+  static LocalizationsDelegate<L10n> delegate(
+          {required bool imperial, required bool mmol}) =>
+      _Delegate(imperial, mmol);
 
   static L10n of(BuildContext c) => Localizations.of<L10n>(c, L10n)!;
 
@@ -31,7 +39,25 @@ class L10n {
     return lang == 'en' ? s : s.replaceAll('.', ',');
   }
 
-  String kg(double v) => '${num(v)} kg';
+  // Units. Records are always kept in kg, cm and mg/dL.
+  String get massUnit => imperial ? 'lb' : 'kg';
+  double toMass(double kg) => imperial ? kg / .45359237 : kg;
+  double fromMass(double v) => imperial ? v * .45359237 : v;
+  String mass(double kg) => '${num(toMass(kg))} $massUnit';
+
+  String get lengthUnit => imperial ? 'in' : 'cm';
+  double toLength(double cm) => imperial ? cm / 2.54 : cm;
+  double fromLength(double v) => imperial ? v * 2.54 : v;
+  String length(double cm) => '${num(toLength(cm))} $lengthUnit';
+  String feet(double inches) => '${inches.round() ~/ 12}′ ${inches.round() % 12}″';
+  String bodyHeight(double cm) =>
+      imperial ? feet(cm / 2.54) : '${num(cm, 0)} cm';
+
+  String get glucoseUnit => mmol ? 'mmol/L' : 'mg/dL';
+  double toGlucose(double mg) => mmol ? mg / 18.016 : mg;
+  double fromGlucose(double v) => mmol ? v * 18.016 : v;
+  String glucose(double mg) => '${num(toGlucose(mg), mmol ? 1 : 0)} $glucoseUnit';
+
   String percent(double v) => _t('%${num(v, 0)}', '${num(v, 0)}%', '${num(v, 0)} %');
 
   // General
@@ -43,7 +69,7 @@ class L10n {
   String get increase => _t('Artır', 'Increase', 'Erhöhen');
   String get today => _t('Bugün', 'Today', 'Heute');
   String get tabHome => _t('Özet', 'Overview', 'Übersicht');
-  String get tabWeight => _t('Kilo', 'Weight', 'Gewicht');
+  String get tabWeight => _t('Ölçümler', 'Measurements', 'Messwerte');
   String get tabMeds => _t('İlaçlar', 'Medicines', 'Medikamente');
   String get tabMore => _t('Diğer', 'More', 'Mehr');
   String get storageError => _t(
@@ -55,9 +81,9 @@ class L10n {
   String get welcome =>
       _t('Viki\'ye hoş geldiniz', 'Welcome to Viki', 'Willkommen bei Viki');
   String get welcomeSub => _t(
-      'Vücut kitle endeksiniz yaşınıza ve cinsiyetinize göre değerlendirilir.',
-      'Your body mass index is assessed for your age and sex.',
-      'Dein Body-Mass-Index wird nach Alter und Geschlecht bewertet.');
+      'VKİ, ölçümler ve ilaçlar tek yerde. Hesap gerekmez.',
+      'BMI, measurements and medicines in one place. No account needed.',
+      'BMI, Messwerte und Medikamente an einem Ort. Ohne Konto.');
   String get start => _t('Başla', 'Get started', 'Los geht\'s');
   String get profile => _t('Profil', 'Profile', 'Profil');
   String get calculator => _t('VKİ hesaplayıcı', 'BMI calculator', 'BMI-Rechner');
@@ -104,9 +130,9 @@ class L10n {
       'Assessed for age and sex with the WHO growth reference for 5-19 years.',
       'Nach Alter und Geschlecht bewertet, gemäß WHO-Wachstumsreferenz für 5-19 Jahre.');
   String get adultNote => _t(
-      'Yetişkinlerde WHO sınırları her iki cinsiyet için aynıdır. Yağ oranı ve bazal metabolizma yaşa ve cinsiyete göre hesaplanır.',
-      'WHO limits for adults are the same for both sexes. Body fat and resting energy are calculated for age and sex.',
-      'Die WHO-Grenzen für Erwachsene gelten für beide Geschlechter. Körperfett und Grundumsatz werden nach Alter und Geschlecht berechnet.');
+      'Yetişkinlerde WHO sınırları her yaşta ve iki cinsiyette aynıdır. Yağ oranı ve bazal metabolizma yaşa ve cinsiyete göre hesaplanır.',
+      'WHO limits are the same for adults of every age and sex. Body fat and resting energy are calculated for age and sex.',
+      'Die WHO-Grenzen sind für Erwachsene jeden Alters und Geschlechts gleich. Körperfett und Grundumsatz werden nach Alter und Geschlecht berechnet.');
   String get seniorNote => _t(
       '65 yaş üstünde biraz daha yüksek bir VKİ genellikle kabul edilebilir. Hedefinizi doktorunuzla belirleyin.',
       'Over 65, a slightly higher BMI is often acceptable. Set your goal with your doctor.',
@@ -176,12 +202,12 @@ class L10n {
   String get needName =>
       _t('İlaç adını yazın', 'Enter a name', 'Bitte einen Namen eingeben');
   String deleteMed(String n) => _t('$n silinsin mi?', 'Delete $n?', '$n löschen?');
-  String get deleteMedSub => _t('Alım geçmişi de silinir.',
-      'Its intake history is deleted too.', 'Der Einnahmeverlauf wird ebenfalls gelöscht.');
+  String get deleteMedSub => _t(
+      'Alım geçmişi de silinir. Geçmişi korumak için ilacı duraklatın.',
+      'Its intake history is deleted too. Pause the medicine to keep it.',
+      'Der Einnahmeverlauf wird ebenfalls gelöscht. Pausiere das Medikament, um ihn zu behalten.');
   String reminderTitle(String n) =>
       _t('İlaç zamanı: $n', 'Time for $n', 'Zeit für $n');
-  String get reminderBody => _t('Aldığınızda Viki\'de işaretleyin.',
-      'Mark it in Viki once taken.', 'Nach der Einnahme in Viki abhaken.');
 
   // More
   String get reminders =>
@@ -203,9 +229,9 @@ class L10n {
   String get dark => _t('Koyu', 'Dark', 'Dunkel');
   String get wipe => _t('Tüm verileri sil', 'Delete all data', 'Alle Daten löschen');
   String get wipeSub => _t(
-      'Profil, kilo ve ilaç kayıtlarınız kalıcı olarak silinir. Bu işlem geri alınamaz.',
-      'Your profile, weight and medicine records are permanently deleted. This cannot be undone.',
-      'Profil, Gewichts- und Medikamentendaten werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.');
+      'Bütün kişilerin profil, ölçüm ve ilaç kayıtları kalıcı olarak silinir. Bu işlem geri alınamaz.',
+      'All profiles, measurements and medicine records are permanently deleted. This cannot be undone.',
+      'Alle Profile, Messwerte und Medikamentendaten werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.');
   String get privacy => _t('Verileriniz yalnızca bu cihazda saklanır.',
       'Your data stays on this device only.', 'Deine Daten bleiben nur auf diesem Gerät.');
   String get privacyPolicy =>
@@ -218,6 +244,257 @@ class L10n {
       'Viki ist Open Source. Maßgeblich ist der englische Lizenztext.');
   String get otherLicenses => _t('Açık kaynak bileşenler',
       'Open source components', 'Open-Source-Komponenten');
+
+  // Values and units
+  String get notSet => _t('Seçilmedi', 'Not set', 'Nicht gewählt');
+  String get typeValue =>
+      _t('Değeri yazmak için dokunun', 'Tap to type a value', 'Zum Eingeben tippen');
+  String outOfRange(String a, String b) => _t('$a ile $b arasında olmalı',
+      'Must be between $a and $b', 'Muss zwischen $a und $b liegen');
+  String get ok => _t('Tamam', 'OK', 'OK');
+  String get undo => _t('Geri al', 'Undo', 'Rückgängig');
+  String get deleted => _t('Kayıt silindi', 'Entry deleted', 'Eintrag gelöscht');
+  String get units => _t('Ölçü birimi', 'Units', 'Einheiten');
+  String get metric => _t('Metrik (kg, cm)', 'Metric (kg, cm)', 'Metrisch (kg, cm)');
+  String get imperialUnits =>
+      _t('İngiliz (lb, inç)', 'Imperial (lb, in)', 'Imperial (lb, in)');
+
+  // People
+  String get me => _t('Ben', 'Me', 'Ich');
+  String get people => _t('Kişiler', 'People', 'Personen');
+  String get peopleSub => _t('Aile üyelerini ayrı ayrı takip edin',
+      'Track family members separately', 'Familienmitglieder getrennt erfassen');
+  String get addPerson => _t('Kişi ekle', 'Add person', 'Person hinzufügen');
+  String get personName => _t('Ad', 'Name', 'Name');
+  String deletePerson(String n) => _t('$n silinsin mi?', 'Delete $n?', '$n löschen?');
+  String get deletePersonSub => _t('Bu kişinin bütün kayıtları kalıcı olarak silinir.',
+      'All records of this person are permanently deleted.',
+      'Alle Einträge dieser Person werden dauerhaft gelöscht.');
+  String get skipProfile => _t('Yalnızca ilaç takibi için atla',
+      'Skip, track medicines only', 'Überspringen, nur Medikamente');
+  String get completeProfile =>
+      _t('Profili tamamla', 'Complete the profile', 'Profil vervollständigen');
+  String get completeProfileSub => _t(
+      'VKİ ve kilo takibi için cinsiyet, doğum tarihi, boy ve kilo gerekir.',
+      'BMI and weight tracking need sex, date of birth, height and weight.',
+      'Für BMI und Gewicht werden Geschlecht, Geburtsdatum, Größe und Gewicht benötigt.');
+
+  // Explanation of the result
+  String get whatNow => _t('Bu ne demek?', 'What does it mean?', 'Was heißt das?');
+  String explain(BmiZone z, {required bool child}) => switch (z) {
+        BmiZone.normal => child
+            ? _t(
+                'Sonuç, bu yaş ve cinsiyet için beklenen aralıkta. Büyüme çağında değerler hızlı değişir; birkaç ayda bir ölçmek yeterlidir.',
+                'The result is within the range expected for this age and sex. Values change quickly while growing; measuring every few months is enough.',
+                'Das Ergebnis liegt im erwarteten Bereich für dieses Alter und Geschlecht. Im Wachstum ändern sich die Werte schnell; alle paar Monate zu messen genügt.')
+            : _t(
+                'Sonuç sağlıklı aralıkta. Düzenli hareket, dengeli beslenme ve yeterli uyku bunu korumaya yardımcı olur.',
+                'The result is within the healthy range. Regular exercise, a balanced diet and enough sleep help to keep it there.',
+                'Das Ergebnis liegt im gesunden Bereich. Regelmäßige Bewegung, ausgewogene Ernährung und genug Schlaf helfen, das zu halten.'),
+        _ when child => _t(
+            'Sonuç, bu yaş ve cinsiyet için beklenen aralığın dışında. Büyüme çağında tek bir ölçüm yeterli değildir. Sonucu doktorla değerlendirin ve doktora danışmadan diyet uygulamayın.',
+            'The result is outside the range expected for this age and sex. A single measurement says little while growing. Discuss it with a doctor and do not start a diet without medical advice.',
+            'Das Ergebnis liegt außerhalb des erwarteten Bereichs für dieses Alter und Geschlecht. Im Wachstum sagt eine einzelne Messung wenig aus. Besprich es ärztlich und beginne keine Diät ohne ärztlichen Rat.'),
+        BmiZone.severeThin || BmiZone.thin => _t(
+            'Sonuç sağlıklı aralığın altında. Yetersiz beslenme veya bir sağlık sorunu buna yol açabilir. Özellikle istemeden kilo verdiyseniz doktorunuzla görüşün.',
+            'The result is below the healthy range. Eating too little or a health problem can be the cause. See your doctor, especially if you lost weight without meaning to.',
+            'Das Ergebnis liegt unter dem gesunden Bereich. Zu wenig Nahrung oder ein gesundheitliches Problem kann die Ursache sein. Lass dich ärztlich beraten, besonders wenn du ungewollt abgenommen hast.'),
+        BmiZone.overweight => _t(
+            'Sonuç sağlıklı aralığın biraz üzerinde. Küçük ve kalıcı değişiklikler işe yarar: Mevcut kilonun %5\'ini vermek bile tansiyona ve kan şekerine iyi gelebilir.',
+            'The result is a little above the healthy range. Small, lasting changes work: losing even 5% of your weight can be good for blood pressure and blood glucose.',
+            'Das Ergebnis liegt etwas über dem gesunden Bereich. Kleine, dauerhafte Änderungen wirken: Schon 5 % weniger Gewicht können Blutdruck und Blutzucker guttun.'),
+        _ => _t(
+            'Sonuç sağlıklı aralığın üzerinde. Bu, tip 2 diyabet ve kalp hastalığı riskini artırabilir. Kilonun %5-10\'unu vermek bile fark yaratabilir. Size uygun bir plan için doktorunuza veya bir diyetisyene danışın.',
+            'The result is above the healthy range. This can raise the risk of type 2 diabetes and heart disease. Losing even 5-10% of your weight can make a difference. Ask your doctor or a dietitian for a plan that suits you.',
+            'Das Ergebnis liegt über dem gesunden Bereich. Das kann das Risiko für Typ-2-Diabetes und Herzkrankheiten erhöhen. Schon 5-10 % weniger Gewicht können viel bewirken. Lass dich ärztlich oder in einer Ernährungsberatung beraten.'),
+      };
+  String get bmiLimits => _t(
+      'VKİ yağ ile kası ayırt etmez ve yağın nerede olduğunu göstermez. Bel ölçünüzü de eklerseniz karın bölgesi hakkında fikir edinirsiniz.',
+      'BMI cannot tell fat from muscle or show where fat is stored. Add your waist measurement to learn more about the belly area.',
+      'Der BMI unterscheidet nicht zwischen Fett und Muskeln und zeigt nicht, wo Fett sitzt. Mit deinem Taillenumfang erfährst du mehr über den Bauchbereich.');
+
+  // Goal
+  String get goalOutside => _t(
+      'Bu hedef sağlıklı aralığın dışında. Önce doktorunuza danışın.',
+      'This goal is outside the healthy range. Talk to your doctor first.',
+      'Dieses Ziel liegt außerhalb des gesunden Bereichs. Sprich zuerst ärztlich darüber.');
+  String get goalChild => _t(
+      'Büyüme çağında kilo hedefini yalnızca doktorla birlikte belirleyin.',
+      'While growing, set a weight goal only together with a doctor.',
+      'Lege im Wachstum ein Gewichtsziel nur ärztlich begleitet fest.');
+
+  // Other measurements
+  String vital(VitalKind k) => switch (k) {
+        VitalKind.waist => _t('Bel', 'Waist', 'Taille'),
+        VitalKind.pressure => _t('Tansiyon', 'Blood pressure', 'Blutdruck'),
+        VitalKind.glucose => _t('Kan şekeri', 'Glucose', 'Blutzucker'),
+      };
+  String vitalValue(Vital v) => switch (v.kind) {
+        VitalKind.waist => length(v.a),
+        VitalKind.pressure => '${num(v.a, 0)}/${num(v.b ?? 0, 0)} mmHg',
+        VitalKind.glucose => glucose(v.a),
+      };
+  String vitalNote(VitalKind k) => switch (k) {
+        VitalKind.waist => _t(
+            'En alt kaburga ile kalça kemiğinin ortasından, nefes verdikten sonra ölçün. Belin boyun yarısından az olması önerilir.',
+            'Measure midway between the lowest rib and the hip bone, after breathing out. The waist should be less than half the height.',
+            'Miss in der Mitte zwischen unterster Rippe und Hüftknochen, nach dem Ausatmen. Die Taille sollte weniger als die halbe Körpergröße betragen.'),
+        VitalKind.pressure => _t(
+            'Beş dakika oturup dinlendikten sonra ölçün. Evde ölçülen değerler genellikle 135/85 ve üzerinde yüksek sayılır; bunu doktorunuzla değerlendirin. 180/120 ve üzeri tekrarlanırsa hemen tıbbi yardım alın. Göğüs ağrısı, nefes darlığı, konuşma bozukluğu veya uyuşma varsa beklemeden acil servisi arayın.',
+            'Measure after sitting quietly for five minutes. Home readings of 135/85 or more are generally considered high; discuss them with your doctor. If 180/120 or more repeats, get medical help right away. With chest pain, shortness of breath, trouble speaking or numbness, call emergency services without waiting.',
+            'Miss nach fünf Minuten Ruhe im Sitzen. Zu Hause gelten Werte ab 135/85 allgemein als hoch; besprich sie ärztlich. Wiederholt sich 180/120 oder mehr, hol sofort ärztliche Hilfe. Bei Brustschmerz, Atemnot, Sprachstörung oder Taubheit ruf ohne Abwarten den Notruf.'),
+        VitalKind.glucose => _t(
+            'Hedef aralığınız kişiye özeldir; doktorunuzla belirleyin. ${glucose(70)} altı genellikle düşük kabul edilir.',
+            'Your target range is personal; agree it with your doctor. Below ${glucose(70)} is generally considered low.',
+            'Dein Zielbereich ist individuell; lege ihn ärztlich fest. Unter ${glucose(70)} gilt allgemein als niedrig.'),
+      };
+  String get systolic => _t('Büyük', 'Systolic', 'Systolisch');
+  String get diastolic => _t('Küçük', 'Diastolic', 'Diastolisch');
+  String get pulse => _t('Nabız', 'Pulse', 'Puls');
+  String get addPulse => _t('Nabız ekle', 'Add pulse', 'Puls hinzufügen');
+  String get add => _t('Ekle', 'Add', 'Hinzufügen');
+  String get time => _t('Saat', 'Time', 'Uhrzeit');
+  String get average => _t('Ortalama', 'Average', 'Durchschnitt');
+  String get latest => _t('Son ölçüm', 'Latest', 'Zuletzt');
+  String get noVitals =>
+      _t('Henüz kayıt yok', 'No entries yet', 'Noch keine Einträge');
+  String get waistRatio => _t('Bel/boy oranı', 'Waist-to-height', 'Taille/Größe');
+  String get addWaist => _t('Bel ölçünüzü ekleyin', 'Add your waist', 'Taille eintragen');
+
+  /// NICE NG246: 0.5 and 0.6 mark increased and high risk.
+  String waistRisk(double ratio) => ratio < .4
+      ? ''
+      : ratio < .5
+          ? _t('sağlıklı', 'healthy', 'gesund')
+          : ratio < .6
+              ? _t('artmış risk', 'increased risk', 'erhöhtes Risiko')
+              : _t('yüksek risk', 'high risk', 'hohes Risiko');
+
+  // Medicine plan
+  String get nextDose => _t('Sıradaki ilaç', 'Next medicine', 'Nächstes Medikament');
+  String get noNextDose =>
+      _t('Planlanan ilaç yok', 'Nothing scheduled', 'Nichts geplant');
+  String get lateDose => _t('Gecikti', 'Overdue', 'Überfällig');
+  String get tomorrow => _t('Yarın', 'Tomorrow', 'Morgen');
+  String get markTaken => _t('Aldım', 'Taken', 'Genommen');
+  String get snooze => _t('15 dk ertele', 'Snooze 15 min', 'In 15 Min.');
+  String takenAt(String time) =>
+      _t('Alındı: $time', 'Taken: $time', 'Genommen: $time');
+  String partOfDay(int minutes) => switch (minutes ~/ 60) {
+        >= 5 && < 11 => _t('Sabah', 'Morning', 'Morgens'),
+        >= 11 && < 17 => _t('Öğle', 'Midday', 'Mittags'),
+        >= 17 && < 21 => _t('Akşam', 'Evening', 'Abends'),
+        _ => _t('Gece', 'Night', 'Nachts'),
+      };
+  String get schedule => _t('Kullanım', 'Schedule', 'Einnahme');
+  String plan(PlanKind k) => switch (k) {
+        PlanKind.weekly => _t('Haftanın günleri', 'Days of the week', 'Wochentage'),
+        PlanKind.interval => _t('Aralıklı', 'Every few days', 'Alle paar Tage'),
+        PlanKind.asNeeded => _t('Gerektiğinde', 'As needed', 'Bei Bedarf'),
+      };
+  String everyDays(int n) =>
+      _t('$n günde bir', 'Every $n days', 'Alle $n Tage');
+  String get period => _t('Süre', 'Duration', 'Dauer');
+  String get startDate => _t('Başlangıç', 'Start', 'Beginn');
+  String get endDate => _t('Son gün', 'Last day', 'Letzter Tag');
+  String get noEnd => _t('Sürekli', 'No end', 'Kein Ende');
+  String startsOn(String d) => _t('Başlangıç: $d', 'Starts $d', 'Beginnt am $d');
+  String endsOn(String d) => _t('Son gün: $d', 'Until $d', 'Bis $d');
+  String get ended => _t('Tedavi bitti', 'Finished', 'Beendet');
+  String get paused => _t('Duraklatıldı', 'Paused', 'Pausiert');
+  String get pause => _t('Duraklat', 'Pause', 'Pausieren');
+  String get resume => _t('Devam et', 'Resume', 'Fortsetzen');
+  String get stock => _t('Kalan ilaç', 'Supply', 'Vorrat');
+  String get stockSub => _t(
+      'İsteğe bağlı. Aldıkça azalır, bitmeden önce uyarılırsınız.',
+      'Optional. Goes down with every dose, and you are warned before it runs out.',
+      'Optional. Sinkt mit jeder Dosis, und du wirst rechtzeitig gewarnt.');
+  String get stockLeft => _t('Kalan adet', 'Units left', 'Verbleibend');
+  String get perDose => _t('Her dozda', 'Per dose', 'Pro Dosis');
+  String daysLeft(int n) => n == 0
+      ? _t('Bitmek üzere', 'Running out', 'Fast aufgebraucht')
+      : _t('$n günlük kaldı', n == 1 ? '1 day left' : '$n days left',
+          n == 1 ? 'Reicht noch 1 Tag' : 'Reicht noch $n Tage');
+  String get badNumber =>
+      _t('Geçerli bir sayı yazın', 'Enter a valid number', 'Bitte eine gültige Zahl eingeben');
+  String get repeatReminders => _t('İşaretlenene kadar tekrarla',
+      'Repeat until marked as taken', 'Wiederholen, bis abgehakt');
+  String get repeatRemindersSub => _t('15 dakika arayla en çok 3 kez',
+      'Up to 3 times, every 15 minutes', 'Bis zu 3-mal, alle 15 Minuten');
+
+  /// Dose, schedule, state and supply of a medicine in one line.
+  String describe(Medication m,
+      {required String Function(DateTime) date,
+      required String Function(int) time}) {
+    final p = m.plan, today = dayOf(DateTime.now());
+    final left = m.daysLeft;
+    return [
+      if (m.dose.isNotEmpty) m.dose,
+      switch (p.kind) {
+        PlanKind.asNeeded => plan(p.kind),
+        PlanKind.interval => everyDays(p.every),
+        PlanKind.weekly => p.weekdays.length == 7
+            ? everyDay
+            : (p.weekdays.toList()..sort()).map(weekday).join(', '),
+      },
+      if (p.kind != PlanKind.asNeeded) p.times.map(time).join(', '),
+      if (m.until != null && m.until!.isBefore(today))
+        ended
+      else if (p.paused)
+        paused
+      else if (m.plans.first.from.isAfter(today))
+        startsOn(date(m.plans.first.from))
+      else if (m.until != null)
+        endsOn(date(m.until!)),
+      if (left != null) daysLeft(left),
+    ].join(' · ');
+  }
+
+  String get widget => _t('Ana ekrana ekle', 'Add to home screen', 'Zum Startbildschirm hinzufügen');
+  String get widgetSub => _t('Sıradaki ilacı gösteren araç takımı',
+      'Widget with your next medicine', 'Widget mit dem nächsten Medikament');
+  String get widgetManual => _t(
+      'Ana ekranda boş bir yere uzun basıp araç takımlarından Viki\'yi seçin.',
+      'Touch and hold an empty spot on the home screen and pick Viki from the widgets.',
+      'Halte eine freie Stelle auf dem Startbildschirm gedrückt und wähle Viki bei den Widgets.');
+
+  // Backup and report
+  String get backup => _t('Yedekle', 'Back up', 'Sichern');
+  String get backupSub => _t('Bütün kayıtları bir dosyaya kaydedin',
+      'Save all records to a file', 'Alle Einträge in eine Datei speichern');
+  String get backupWarning => _t(
+      'Dosya şifreli değildir ve sağlık bilgilerinizi içerir. Güvendiğiniz bir yere kaydedin.',
+      'The file is not encrypted and contains your health records. Save it in a place you trust.',
+      'Die Datei ist nicht verschlüsselt und enthält deine Gesundheitsdaten. Speichere sie an einem sicheren Ort.');
+  String get continueAction => _t('Devam', 'Continue', 'Weiter');
+  String get restore => _t('Yedekten geri yükle', 'Restore a backup', 'Sicherung wiederherstellen');
+  String get restoreWarning => _t(
+      'Bu telefondaki bütün kayıtların yerine yedektekiler gelir.',
+      'All records on this phone are replaced by those in the backup.',
+      'Alle Einträge auf diesem Gerät werden durch die Sicherung ersetzt.');
+  String get restored => _t('Yedek geri yüklendi', 'Backup restored', 'Sicherung wiederhergestellt');
+  String get badBackup => _t('Bu dosya bir Viki yedeği değil veya bozuk.',
+      'This file is not a Viki backup or is damaged.',
+      'Diese Datei ist keine Viki-Sicherung oder beschädigt.');
+  String get saved => _t('Dosya kaydedildi', 'File saved', 'Datei gespeichert');
+  String get fileError => _t('Dosya işlemi tamamlanamadı.',
+      'The file could not be processed.', 'Die Datei konnte nicht verarbeitet werden.');
+  String get loadError => _t(
+      'Kayıtlı veriler okunamadı. Yedeğiniz varsa geri yükleyebilirsiniz.',
+      'Your saved data could not be read. If you have a backup, you can restore it.',
+      'Deine Daten konnten nicht gelesen werden. Falls vorhanden, kannst du eine Sicherung wiederherstellen.');
+  String get report => _t('Doktor için PDF rapor', 'PDF report for the doctor', 'PDF-Bericht für den Arzttermin');
+  String get reportSub => _t('Son 3 ayın ölçümleri ve ilaç uyumu',
+      'Measurements and adherence of the last 3 months',
+      'Messwerte und Einnahmetreue der letzten 3 Monate');
+  String get reportTitle => _t('Sağlık özeti', 'Health summary', 'Gesundheitsübersicht');
+  String get reportNote => _t(
+      'Kişinin Viki uygulamasına kendi girdiği kayıtlardan oluşturulmuştur.',
+      'Created from records the person entered in the Viki app.',
+      'Erstellt aus Einträgen, die die Person selbst in der Viki-App gemacht hat.');
+  String get adherence => _t('Son 30 gün uyum', 'Adherence, 30 days', 'Einnahmetreue, 30 Tage');
+  String takenIn30Days(int n) => _t('Son 30 günde $n kez alındı',
+      'Taken $n times in 30 days', 'In 30 Tagen $n-mal genommen');
 
   // About (from emre-mumcu.github.io)
   String get aboutRole =>
@@ -240,13 +517,16 @@ class L10n {
 }
 
 class _Delegate extends LocalizationsDelegate<L10n> {
-  const _Delegate();
+  const _Delegate(this.imperial, this.mmol);
+  final bool imperial, mmol;
   @override
   bool isSupported(Locale locale) =>
       L10n.languages.containsKey(locale.languageCode);
   @override
   Future<L10n> load(Locale locale) =>
-      SynchronousFuture(L10n(locale.languageCode));
+      SynchronousFuture(
+          L10n(locale.languageCode, imperial: imperial, mmol: mmol));
   @override
-  bool shouldReload(_Delegate old) => false;
+  bool shouldReload(_Delegate old) =>
+      old.imperial != imperial || old.mmol != mmol;
 }

@@ -1,11 +1,13 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/models.dart';
 import '../core/store.dart';
 import 'home_page.dart';
+import 'measures_page.dart';
 import 'meds_page.dart';
 import 'more_page.dart';
-import 'weight_page.dart';
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -16,13 +18,20 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int _tab = 0;
   late final AppLifecycleListener _lifecycle;
+  late final Timer _clock;
   ValueNotifier<bool>? _saveFailed;
 
   @override
   void initState() {
     super.initState();
     // "Today" may have changed while the app was in the background.
-    _lifecycle = AppLifecycleListener(onResume: () => setState(() {}));
+    _lifecycle = AppLifecycleListener(onResume: () {
+      setState(() {});
+      context.store.drainInbox();
+    });
+    // Moves on to the next dose and the next day while the app stays open.
+    _clock =
+        Timer.periodic(const Duration(minutes: 1), (_) => setState(() {}));
   }
 
   @override
@@ -33,6 +42,7 @@ class _ShellState extends State<Shell> {
 
   @override
   void dispose() {
+    _clock.cancel();
     _lifecycle.dispose();
     _saveFailed?.removeListener(_reportSave);
     super.dispose();
@@ -56,7 +66,7 @@ class _ShellState extends State<Shell> {
       // Pages that show "today" are not const, so they rebuild on resume.
       body: switch (_tab) {
         0 => HomePage(openTab: open),
-        1 => const WeightPage(),
+        1 => const MeasuresPage(),
         2 => MedsPage(key: ValueKey(dayOf(DateTime.now()))),
         _ => const MorePage(),
       },
