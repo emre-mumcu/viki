@@ -1,4 +1,4 @@
-Viki keeps your medicines, body mass index (BMI) and measurements in one simple, visual app. No account needed, and your data stays on your device.
+Viki keeps your medicines, body mass index (BMI) and measurements in one simple, visual app. No account needed, and your data stays on your device unless you decide otherwise.
 
 MEDICINE REMINDER
 • Notifications when a dose is due: tap "Taken" or snooze for 15 minutes
@@ -25,6 +25,7 @@ FOR YOUR FAMILY
 PRIVACY
 • No ads, no tracking, no account
 • The app does not request internet access
+• Optional end-to-end encrypted backup to your own Google account
 • You create your own backup file and choose where to keep it
 • Delete all your data whenever you like
 

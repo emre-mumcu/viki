@@ -8,7 +8,7 @@ A visual medication, body mass index (BMI) and measurement tracker for Android a
 - **Family**: separate profiles on one device
 - **Files**: PDF report for the doctor, backup and restore
 - **Languages**: Turkish, English, German. Follows the device language, English otherwise
-- **Private**: all data stays on the device
+- **Private**: data stays on the device; an end-to-end encrypted Google backup is optional and off by default
 
 No third-party packages are used; storage, notifications, files and the widget go through a small
 native bridge. Notification buttons, files and the widget are Android only so far.
@@ -41,7 +41,7 @@ Viki is for information only and does not replace professional medical advice.
 
 ## Privacy
 
-All data stays on the device. See the [privacy policy](PRIVACY.md).
+Data stays on the device unless the user switches on the encrypted Google backup or saves a file. See the [privacy policy](PRIVACY.md).
 
 ## License
 

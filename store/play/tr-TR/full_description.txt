@@ -1,4 +1,4 @@
-Viki; ilaçlarınızı, vücut kitle indeksinizi (VKİ) ve ölçümlerinizi tek yerde, görsel ve sade bir şekilde takip etmenizi sağlar. Hesap açmanız gerekmez ve verileriniz cihazınızda kalır.
+Viki; ilaçlarınızı, vücut kitle indeksinizi (VKİ) ve ölçümlerinizi tek yerde, görsel ve sade bir şekilde takip etmenizi sağlar. Hesap açmanız gerekmez ve verileriniz siz istemedikçe cihazınızdan çıkmaz.
 
 İLAÇ HATIRLATICI
 • Saati gelince bildirim; bildirimden "Aldım" deyin veya 15 dakika erteleyin
@@ -25,6 +25,7 @@ AİLENİZ İÇİN
 GİZLİLİK
 • Reklam yok, izleme yok, hesap yok
 • Uygulama internet izni istemez
+• İsterseniz kendi Google hesabınıza uçtan uca şifreli yedek
 • Yedek dosyanızı kendiniz oluşturur, istediğiniz yere kaydedersiniz
 • Tüm verilerinizi istediğiniz zaman silebilirsiniz
 

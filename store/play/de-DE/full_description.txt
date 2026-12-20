@@ -1,4 +1,4 @@
-Viki bündelt deine Medikamente, deinen Body-Mass-Index (BMI) und deine Messwerte in einer einfachen, übersichtlichen App. Du brauchst kein Konto, und deine Daten bleiben auf deinem Gerät.
+Viki bündelt deine Medikamente, deinen Body-Mass-Index (BMI) und deine Messwerte in einer einfachen, übersichtlichen App. Du brauchst kein Konto, und deine Daten bleiben auf deinem Gerät, solange du nichts anderes wählst.
 
 MEDIKAMENTEN-ERINNERUNG
 • Mitteilung zur Einnahmezeit: auf „Genommen“ tippen oder 15 Minuten später erinnern lassen
@@ -25,6 +25,7 @@ FÜR DEINE FAMILIE
 DATENSCHUTZ
 • Keine Werbung, kein Tracking, kein Konto
 • Die App fordert keinen Internetzugriff an
+• Auf Wunsch Ende-zu-Ende-verschlüsselte Sicherung in deinem Google-Konto
 • Du erstellst deine Sicherungsdatei selbst und bestimmst, wo sie liegt
 • Du kannst jederzeit alle Daten löschen
 

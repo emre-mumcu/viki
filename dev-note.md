@@ -71,6 +71,7 @@ Her sürümde gerçek telefonda bakılacaklar:
 - Bildirimdeki "Aldım" uygulama kapalıyken de kaydediliyor mu, "15 dk ertele" geri geliyor mu?
 - Eski sürümün üzerine güncelleyince kayıtlar duruyor mu?
 - Yedek alınıp geri yüklenebiliyor mu?
+- Google yedeklemesi açıkken uygulamayı silip Play'den yeniden kurunca kayıtlar geri geliyor mu? (Telefonda ekran kilidi olmalı; önce telefon ayarlarından "Şimdi yedekle" deyin.)
 
 ## Mağaza sayfası
 
@@ -83,7 +84,7 @@ Hepsi `store/play` klasöründe:
 
 **Gizlilik politikası adresi:** <https://github.com/emre-mumcu/viki/blob/main/PRIVACY.md>. Uygulama da bu adresi açar; dosyayı taşırsanız `lib/pages/more_page.dart` içindeki bağlantıyı da güncelleyin.
 
-**Formlar:** Veri toplanmıyor ve paylaşılmıyor. Yedek ve PDF dosyalarını kullanıcı kendisi kaydeder, uygulama bir yere göndermez. Sağlık beyanında kilo, ilaç, tansiyon ve kan şekeri takibi belirtilmeli. İnternet izni, analiz veya reklam eklenirse politika, veri güvenliği formu ve mağaza metinleri de değişmeli.
+**Formlar:** Veri toplanmıyor ve paylaşılmıyor. İsteğe bağlı Google yedeklemesi kullanıcının kendi hesabına, uçtan uca şifreli gider; geliştirici göremez (`CloudBackup.kt`). Yedek ve PDF dosyalarını kullanıcı kendisi kaydeder, uygulama bir yere göndermez. Sağlık beyanında kilo, ilaç, tansiyon ve kan şekeri takibi belirtilmeli. İnternet izni, analiz veya reklam eklenirse politika, veri güvenliği formu ve mağaza metinleri de değişmeli.
 
 ### İkonları yeniden üretme
 
