@@ -28,8 +28,9 @@ class _MedEditPageState extends State<MedEditPage> {
   late final List<int> _times = [
     ...switch (_old?.times) { null || [] => const [9 * 60], final t => t }
   ];
+  // A new weekly plan starts with no day chosen.
   late final Set<int> _days = {
-    ..._old?.weekdays ?? const {1, 2, 3, 4, 5, 6, 7}
+    if (_old?.kind == PlanKind.weekly) ..._old!.weekdays
   };
   late int _every = _old?.every ?? 2;
   late DateTime _start = widget.med?.plans.first.from ?? dayOf(DateTime.now());
@@ -37,7 +38,8 @@ class _MedEditPageState extends State<MedEditPage> {
   late final _stock = TextEditingController(text: _number(widget.med?.stock));
   late final _perDose =
       TextEditingController(text: _number(widget.med?.perDose ?? 1));
-  bool _nameMissing = false, _stockWrong = false, _perDoseWrong = false;
+  bool _nameMissing = false, _daysMissing = false;
+  bool _stockWrong = false, _perDoseWrong = false;
 
   /// A treatment that has begun keeps its start day.
   bool get _started =>
@@ -101,7 +103,8 @@ class _MedEditPageState extends State<MedEditPage> {
             kind: _kind,
             from: from,
             times: times,
-            weekdays: _days,
+            weekdays:
+                _kind == PlanKind.weekly ? _days : const {1, 2, 3, 4, 5, 6, 7},
             every: _every,
             anchor: anchor,
             paused: paused);
@@ -110,7 +113,7 @@ class _MedEditPageState extends State<MedEditPage> {
     final same = old.kind == _kind &&
         old.every == _every &&
         listEquals(old.times, times) &&
-        setEquals(old.weekdays, _days);
+        (_kind != PlanKind.weekly || setEquals(old.weekdays, _days));
     if (same) return widget.med!.plans;
     return widget.med!
         .withPlan(plan(today,
@@ -124,11 +127,12 @@ class _MedEditPageState extends State<MedEditPage> {
     final tracked = _stock.text.trim().isNotEmpty;
     setState(() {
       _nameMissing = name.isEmpty;
+      _daysMissing = _kind == PlanKind.weekly && _days.isEmpty;
       _stockWrong = tracked && !(stock != null && stock >= 0 && stock < 1e5);
       _perDoseWrong =
           tracked && !(perDose != null && perDose > 0 && perDose < 1e4);
     });
-    if (_nameMissing || _stockWrong || _perDoseWrong) return;
+    if (_nameMissing || _daysMissing || _stockWrong || _perDoseWrong) return;
     final store = context.store, l = context.l;
     final messenger = ScaffoldMessenger.of(context);
     final today = dayOf(DateTime.now());
@@ -283,11 +287,37 @@ class _MedEditPageState extends State<MedEditPage> {
                   onSelected: (on) => setState(() {
                         if (on) {
                           _days.add(d);
-                        } else if (_days.length > 1) {
+                        } else {
                           _days.remove(d);
                         }
+                        _daysMissing = false;
                       })),
-          ]),
+          ],
+              below: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Wrap(spacing: 8, children: [
+                  if (_daysMissing)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(l.needDays,
+                          style: t.textTheme.bodySmall
+                              ?.copyWith(color: t.colorScheme.error)),
+                    ),
+                  TextButton(
+                      onPressed: _days.length == 7
+                          ? null
+                          : () => setState(() {
+                                _days.addAll([1, 2, 3, 4, 5, 6, 7]);
+                                _daysMissing = false;
+                              }),
+                      child: Text(l.allDays)),
+                  TextButton(
+                      onPressed: _days.isEmpty
+                          ? null
+                          : () => setState(_days.clear),
+                      child: Text(l.clearDays)),
+                ]),
+              )),
         if (_kind != PlanKind.asNeeded)
           section(l.times, [
             for (final m in _times)

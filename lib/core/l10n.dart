@@ -199,6 +199,12 @@ class L10n {
         'de' => const ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
         _ => const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
       }[d - 1];
+  String get allDays =>
+      _t('Haftanın her günü', 'Every day of the week', 'Jeden Tag der Woche');
+  String get clearDays =>
+      _t('Seçimi temizle', 'Clear selection', 'Auswahl aufheben');
+  String get needDays => _t('En az bir gün seçin', 'Choose at least one day',
+      'Mindestens einen Tag wählen');
   String get needName =>
       _t('İlaç adını yazın', 'Enter a name', 'Bitte einen Namen eingeben');
   String deleteMed(String n) => _t('$n silinsin mi?', 'Delete $n?', '$n löschen?');
