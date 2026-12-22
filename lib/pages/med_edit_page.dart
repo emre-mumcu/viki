@@ -95,6 +95,33 @@ class _MedEditPageState extends State<MedEditPage> {
     });
   }
 
+  /// Asks for a last day, or for no end.
+  Future<void> _pickEnd() async {
+    final l = context.l;
+    Widget option(IconData icon, String text, bool chosen, bool date) =>
+        ListTile(
+            leading: Icon(icon),
+            title: Text(text),
+            trailing: chosen ? const Icon(Icons.check) : null,
+            onTap: () => Navigator.pop(context, date));
+    final date = await showModalBottomSheet<bool>(
+        context: context,
+        showDragHandle: true,
+        builder: (_) => SheetBody([
+              option(
+                  Icons.event,
+                  _until == null
+                      ? l.chooseDate
+                      : '${l.chooseDate}: ${shortDate(context, _until!)}',
+                  _until != null,
+                  true),
+              option(Icons.all_inclusive, l.noEnd, _until == null, false),
+            ]));
+    if (date == null || !mounted) return;
+    if (date) return _pickDate(end: true);
+    setState(() => _until = null);
+  }
+
   /// The plan history with the changes applied from today on.
   List<MedPlan> _plans(DateTime today) {
     final times = _kind == PlanKind.asNeeded ? const <int>[] : _times;
@@ -340,15 +367,11 @@ class _MedEditPageState extends State<MedEditPage> {
                 avatar: const Icon(Icons.event),
                 label: Text('${l.startDate}: ${shortDate(context, _start)}'),
                 onPressed: () => _pickDate(end: false)),
-          InputChip(
+          ActionChip(
               avatar: const Icon(Icons.event_available),
-              label: Text(_until == null
-                  ? l.noEnd
-                  : '${l.endDate}: ${shortDate(context, _until!)}'),
-              deleteButtonTooltipMessage: l.noEnd,
-              onDeleted:
-                  _until == null ? null : () => setState(() => _until = null),
-              onPressed: () => _pickDate(end: true)),
+              label: Text('${l.endDate}: '
+                  '${_until == null ? l.noEnd : shortDate(context, _until!)}'),
+              onPressed: _pickEnd),
         ]),
         Padding(
           padding: const EdgeInsets.only(top: 12),

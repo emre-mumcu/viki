@@ -404,8 +404,9 @@ class L10n {
       _t('$n günde bir', 'Every $n days', 'Alle $n Tage');
   String get period => _t('Süre', 'Duration', 'Dauer');
   String get startDate => _t('Başlangıç', 'Start', 'Beginn');
-  String get endDate => _t('Son gün', 'Last day', 'Letzter Tag');
-  String get noEnd => _t('Sürekli', 'No end', 'Kein Ende');
+  String get endDate => _t('Bitiş', 'End', 'Ende');
+  String get noEnd => _t('Süresiz', 'No end date', 'Unbefristet');
+  String get chooseDate => _t('Tarih seç', 'Choose a date', 'Datum wählen');
   String startsOn(String d) => _t('Başlangıç: $d', 'Starts $d', 'Beginnt am $d');
   String endsOn(String d) => _t('Son gün: $d', 'Until $d', 'Bis $d');
   String get ended => _t('Tedavi bitti', 'Finished', 'Beendet');
