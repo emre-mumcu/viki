@@ -122,6 +122,41 @@ class _MedEditPageState extends State<MedEditPage> {
     setState(() => _until = null);
   }
 
+  /// How the supply is taken, once both amounts are valid.
+  Widget _summary(BuildContext context) {
+    final total = parseNumber(_stock.text), per = parseNumber(_perDose.text);
+    if (total == null || per == null || total <= 0 || per <= 0) {
+      return const SizedBox.shrink();
+    }
+    final t = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+          color: t.colorScheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(12)),
+      child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Icon(Icons.info_outline, color: t.colorScheme.onSecondaryContainer),
+            Expanded(
+                child: Text(
+                    context.l.supplySummary(
+                        name: _name.text.trim(),
+                        form: _form,
+                        total: total,
+                        perDose: per,
+                        kind: _kind,
+                        weekdays: _days,
+                        every: _every,
+                        times: [for (final m in _times) timeText(context, m)]),
+                    style: t.textTheme.bodyMedium?.copyWith(
+                        color: t.colorScheme.onSecondaryContainer))),
+          ]),
+    );
+  }
+
   /// The plan history with the changes applied from today on.
   List<MedPlan> _plans(DateTime today) {
     final times = _kind == PlanKind.asNeeded ? const <int>[] : _times;
@@ -381,28 +416,26 @@ class _MedEditPageState extends State<MedEditPage> {
                 children: [
                   Text(l.stock, style: t.textTheme.titleMedium),
                   Text(l.stockSub, style: t.textTheme.bodySmall),
-                  const SizedBox(height: 12),
-                  Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 12,
-                      children: [
-                        for (final (field, label, wrong) in [
-                          (_stock, l.stockLeft, _stockWrong),
-                          (_perDose, l.perDose, _perDoseWrong),
-                        ])
-                          Expanded(
-                            child: TextField(
-                                controller: field,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                        decimal: true),
-                                decoration: InputDecoration(
-                                    fillColor: t.colorScheme.surfaceContainerLow,
-                                    labelText: label,
-                                    errorMaxLines: 2,
-                                    errorText: wrong ? l.badNumber : null)),
-                          ),
-                      ]),
+                  const SizedBox(height: 4),
+                  for (final (field, label, wrong) in [
+                    (_stock, l.stockLeft, _stockWrong),
+                    (_perDose, l.perDose, _perDoseWrong),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: TextField(
+                          controller: field,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration: InputDecoration(
+                              fillColor: t.colorScheme.surfaceContainerLow,
+                              labelText: label,
+                              errorMaxLines: 2,
+                              errorText: wrong ? l.badNumber : null)),
+                    ),
+                  ListenableBuilder(
+                      listenable: Listenable.merge([_name, _stock, _perDose]),
+                      builder: (context, _) => _summary(context)),
                 ]),
           ),
         ),

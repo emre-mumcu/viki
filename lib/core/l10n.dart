@@ -418,8 +418,81 @@ class L10n {
       'İsteğe bağlı. Aldıkça azalır, bitmeden önce uyarılırsınız.',
       'Optional. Goes down with every dose, and you are warned before it runs out.',
       'Optional. Sinkt mit jeder Dosis, und du wirst rechtzeitig gewarnt.');
-  String get stockLeft => _t('Kalan adet', 'Units left', 'Verbleibend');
-  String get perDose => _t('Her dozda', 'Per dose', 'Pro Dosis');
+  String get stockLeft => _t('Kullanılacak toplam miktar', 'Total amount to use',
+      'Gesamtmenge zum Einnehmen');
+  String get perDose => _t('Her dozda alınacak miktar', 'Amount per dose',
+      'Menge pro Einnahme');
+
+  String weekdayLong(int d) => switch (lang) {
+        'tr' => const ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma',
+            'Cumartesi', 'Pazar'],
+        'de' => const ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag',
+            'Freitag', 'Samstag', 'Sonntag'],
+        _ => const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday',
+            'Saturday', 'Sunday'],
+      }[d - 1];
+
+  /// "a, b and c".
+  String _list(List<String> items) => items.length < 2
+      ? items.join()
+      : '${items.sublist(0, items.length - 1).join(', ')} '
+          '${_t('ve', 'and', 'und')} ${items.last}';
+
+  String _amount(double v) => num(v,
+      v == v.roundToDouble() ? 0 : (v * 10 == (v * 10).roundToDouble() ? 1 : 2));
+
+  /// The unit of an amount of [f]; [dose] gives the word for one dose.
+  String _unit(MedForm f, double v, {bool dose = false}) {
+    final one = v == 1;
+    return switch (f) {
+      MedForm.pill => dose
+          ? _t('adet', one ? 'tablet' : 'tablets', one ? 'Tablette' : 'Tabletten')
+          : _t('tablet', one ? 'tablet' : 'tablets', one ? 'Tablette' : 'Tabletten'),
+      MedForm.syrup => 'ml',
+      MedForm.injection => dose
+          ? _t('adet', one ? 'injection' : 'injections', one ? 'Spritze' : 'Spritzen')
+          : _t('iğne', one ? 'injection' : 'injections', one ? 'Spritze' : 'Spritzen'),
+      MedForm.drops => _t('damla', one ? 'drop' : 'drops', 'Tropfen'),
+      MedForm.other => _t('adet', one ? 'unit' : 'units', one ? 'Stück' : 'Stück'),
+    };
+  }
+
+  /// One sentence on how the supply is taken, e.g. "15 tablet Parol, her dozda
+  /// 1 adet olmak üzere Pazartesi ve Cuma günlerinde 09:00 saatinde
+  /// alınacaktır."
+  String supplySummary(
+      {required String name,
+      required MedForm form,
+      required double total,
+      required double perDose,
+      required PlanKind kind,
+      required Set<int> weekdays,
+      required int every,
+      required List<String> times}) {
+    final days = (weekdays.toList()..sort()).map(weekdayLong).toList();
+    final when = switch (kind) {
+      PlanKind.asNeeded => _t('gerektiğinde', 'as needed', 'bei Bedarf'),
+      PlanKind.interval => _t('$every günde bir', 'every $every days', 'alle $every Tage'),
+      PlanKind.weekly when days.length == 7 =>
+        _t('her gün', 'every day', 'täglich'),
+      PlanKind.weekly when days.isEmpty => '',
+      PlanKind.weekly => _t('${_list(days)} günlerinde', 'on ${_list(days)}',
+          'am ${_list(days)}'),
+    };
+    final at = kind == PlanKind.asNeeded || times.isEmpty
+        ? ''
+        : _t('${_list(times)} ${times.length == 1 ? 'saatinde' : 'saatlerinde'}',
+            'at ${_list(times)}', 'um ${_list(times)}');
+    final plan = [when, at].where((s) => s.isNotEmpty).join(' ');
+    final what = '${_amount(total)} ${_unit(form, total)}';
+    final dose = '${_amount(perDose)} ${_unit(form, perDose, dose: true)}';
+    final named = name.isEmpty ? what : _t('$what $name', '$what of $name', '$what $name');
+    return _t(
+        '$named, her dozda $dose olmak üzere $plan alınacaktır.'
+            .replaceAll('  ', ' '),
+        '$named, $dose per dose, $plan.'.replaceAll(', .', '.'),
+        '$named: je Einnahme $dose, $plan.'.replaceAll(', .', '.'));
+  }
   String daysLeft(int n) => n == 0
       ? _t('Bitmek üzere', 'Running out', 'Fast aufgebraucht')
       : _t('$n günlük kaldı', n == 1 ? '1 day left' : '$n days left',
