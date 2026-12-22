@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/store.dart';
 import '../widgets/common.dart';
 
-const appVersion = '1.1.1';
+const appVersion = '1.1.2';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});

@@ -7,8 +7,8 @@ Viki'yi derleme, imzalama ve Google Play'de yayımlama adımları. Komutlar Powe
 ## Yeni sürüm yayımlama
 
 1. **Sürümü artırın.** İki yerde:
-   - `pubspec.yaml`: örneğin `version: 1.1.1+3`. `+` işaretinden sonraki sürüm kodu her yüklemede artmalı; Play aynı kodu ikinci kez kabul etmez.
-   - `lib/pages/about_page.dart`: `appVersion = '1.1.1'` (Hakkında sayfasında görünür).
+   - `pubspec.yaml`: örneğin `version: 1.1.2+4`. `+` işaretinden sonraki sürüm kodu her yüklemede artmalı; Play aynı kodu ikinci kez kabul etmez.
+   - `lib/pages/about_page.dart`: `appVersion = '1.1.2'` (Hakkında sayfasında görünür).
 2. **Kontrol edin:**
    ```powershell
    flutter analyze
@@ -18,11 +18,11 @@ Viki'yi derleme, imzalama ve Google Play'de yayımlama adımları. Komutlar Powe
    ```powershell
    powershell -ExecutionPolicy Bypass -File <PlayStore>\paketle.ps1 .
    ```
-   Çıktı: `<PlayStore>\cikti\viki-1.1.1+3.aab`
+   Çıktı: `<PlayStore>\cikti\viki-1.1.2+4.aab`
 4. **Commit'leyip gönderin**, isterseniz sürümü etiketleyin:
    ```powershell
-   git tag v1.1.1
-   git push origin main v1.1.1
+   git tag v1.1.2
+   git push origin main v1.1.2
    ```
 5. **Play Console'a yükleyin.** Önce dahili test kanalına yükleyip gerçek telefonda deneyin, sonra üretime alın.
 
@@ -46,7 +46,7 @@ Viki yükleme anahtarının SHA-256 parmak izi (19 Aralık 2026'da oluşturuldu)
 `paketle.ps1` bunu kendisi yapar. Elinizdeki bir paketi sonradan kontrol etmek için (`keytool`, `flutter doctor -v` çıktısındaki "Java binary at" klasöründedir):
 
 ```powershell
-& "<java klasörü>\keytool.exe" -printcert -jarfile "<PlayStore>\cikti\viki-1.1.1+3.aab"
+& "<java klasörü>\keytool.exe" -printcert -jarfile "<PlayStore>\cikti\viki-1.1.2+4.aab"
 ```
 
 Tek `Signer` olmalı ve `SHA256` yukarıdakiyle aynı olmalı. `CN=Android Debug` görürseniz yüklemeyin.
