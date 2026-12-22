@@ -45,7 +45,12 @@ class _MeasuresPageState extends State<MeasuresPage> {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(spacing: 8, children: [
-            for (final k in [null, ...VitalKind.values])
+            for (final k in const [
+              VitalKind.pressure,
+              VitalKind.glucose,
+              null,
+              VitalKind.waist
+            ])
               ChoiceChip(
                   avatar: Icon(vitalIcon(k)),
                   label: Text(k == null ? l.weight : l.vital(k)),
